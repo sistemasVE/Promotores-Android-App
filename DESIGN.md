@@ -370,13 +370,22 @@ lista ocupa el resto.
   ocultan cuando el campo tiene texto.
 - Cada burbuja saliente lleva su estado de envío.
 
-### Ficha del prospecto
+### Perfil del prospecto
 
-- Encabezado con avatar, nombre, teléfono y etapa.
-- Cuatro acciones en fila: Mensaje, Llamar, Agendar visita, Expediente.
-- El avance de la solicitud es el bloque principal: cinco pasos, el actual
+La pantalla donde el promotor responde a "¿qué me falta con este?".
+
+- Encabezado con avatar, nombre, teléfono y estado.
+- Cuatro acciones en fila: Mensaje, Llamar, Agendar, Documentos.
+- **El negocio**, que es lo que distingue a un distribuidor de un cliente
+  cualquiera: nombre, giro, horario y dónde está.
+- **Avance a distribuidor**, el bloque principal: cinco pasos, el actual
   marcado y con el detalle de qué falta.
-- Visita y notas debajo, cada una como bloque propio.
+- **Documentos** con su contador y un botón de pedir junto a cada uno que no
+  ha llegado, porque pedirlos es la acción que más repite el promotor.
+- Próxima visita y notas, cada una como bloque propio.
+
+Los cinco pasos del avance son una propuesta a confirmar: primer contacto,
+visita al negocio, documentos, contrato firmado y primer pedido.
 
 ### Vincular WhatsApp
 
@@ -406,11 +415,11 @@ el orden en que se dibujaron. Cada sección es una tarea suya.
 | 1 Entrar y vincular | Bienvenida, Vincular WhatsApp, WhatsApp vinculado |
 | 2 Atender un chat | Chats, Conversación |
 | 3 Registrar un prospecto | Menú de nuevo, Nuevo distribuidor, Guardar desde un chat, Prospecto creado |
-| 4 Seguir el expediente | Prospectos, Ficha del prospecto |
+| 4 Seguir el expediente | Prospectos, Perfil del prospecto |
 | 5 Organizar el día | Visitas |
 | 6 Cuenta | Perfil |
 | Estados de pantalla | Vacía, cargando, con error, sin conexión |
-| Modo oscuro | Chats, Conversación y Ficha con el modo Oscuro aplicado |
+| Modo oscuro | Chats, Conversación y Perfil con el modo Oscuro aplicado |
 
 Todo el color sale de la colección `ValeExpress` (55 variables, modos Claro y
 Oscuro) y toda medida de la colección `Medida` (17 variables). Cambiar un token
