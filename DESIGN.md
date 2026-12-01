@@ -380,11 +380,12 @@ La pantalla donde el promotor responde a "¿qué me falta con este?".
   círculos unidos por una línea, los cumplidos en esmeralda con palomita, el
   actual en el color principal, los que faltan con borde. Debajo, una franja
   ámbar con lo que falta para pasar al siguiente.
-- **El negocio**, que es lo que distingue a un distribuidor de un cliente
-  cualquiera: nombre, giro, horario y dónde está.
 - **Documentos**: la INE por sus dos caras, frente y reverso, con su contador
   y un botón de pedir junto a la que no ha llegado, porque pedirla es la
   acción que más repite el promotor.
+- **Datos personales**, los que vienen en la INE: nombre, apellido paterno,
+  apellido materno, fecha de nacimiento, sexo, CURP y domicilio. Dos columnas
+  para los cortos, ancho completo para el domicilio.
 - Próxima visita y notas, cada una como bloque propio.
 
 El avance va en horizontal porque en vertical gastaba media pantalla para
@@ -398,6 +399,11 @@ El expediente son dos documentos y nada más: la INE por el frente y por el
 reverso. Sin comprobante de domicilio ni RFC. Eso cambia el tono de toda la
 app: pedir el expediente es pedir dos fotos, no reunir una carpeta, y por eso
 el mensaje de la plantilla cabe en una línea.
+
+Los datos personales salen de esa misma INE, así que el bloque va después de
+Documentos y no antes: primero se ve si llegó la credencial, luego lo que
+dice. Con 296 de alto, ponerlo tercero empujaba el botón de pedir fuera de
+la primera pantalla.
 
 ### Vincular WhatsApp
 
