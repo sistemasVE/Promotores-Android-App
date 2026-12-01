@@ -218,7 +218,7 @@ el nombre dos veces.
 |---|---|
 | Barra superior con búsqueda | `AppBarWithSearch` (experimental en 1.5.0) o `SearchBar` sobre `TopAppBar` |
 | Barra superior de detalle | `TopAppBar`, y `MediumFlexibleTopAppBar` cuando el título necesita dos líneas |
-| Navegación principal | `ShortNavigationBar` en teléfono, `ModalWideNavigationRail` desde ancho medio |
+| Navegación principal | Píldora flotante sobre `HorizontalFloatingToolbar` en teléfono, `ModalWideNavigationRail` desde ancho medio |
 | Acción principal flotante | `FloatingActionButton`, o `FloatingActionButtonMenu` cuando sean varias |
 | Acciones contextuales sobre una lista | `HorizontalFloatingToolbar` |
 | Filtros | `FilterChip` con shape morphing |
@@ -250,13 +250,24 @@ el nombre dos veces.
 
 ### Navegación
 
-Cuatro destinos fijos abajo: Chats, Prospectos, Visitas, Perfil. Son cuatro
-porque cada uno responde a una pregunta distinta del día del promotor, y porque
-por debajo de cinco la barra se lee de un vistazo.
+Cuatro destinos fijos: Chats, Prospectos, Visitas, Perfil. Son cuatro porque
+cada uno responde a una pregunta distinta del día del promotor, y porque por
+debajo de cinco la barra se lee de un vistazo.
+
+La barra es una **píldora flotante**: no toca los bordes, se apoya 12dp por
+encima de la barra de gestos y lleva sombra propia. El contenido pasa por
+debajo, así que cada pantalla reserva 72dp al final de su lista.
+
+**Solo el destino activo muestra su etiqueta.** Con cuatro etiquetas a la vez
+la píldora ocupaba casi todo el ancho y dejaba de leerse como algo que flota.
+Los inactivos conservan su objetivo de 48dp y su nombre en el lector de
+pantalla, que es lo que la regla 5 exige: la etiqueta puede faltar en pantalla,
+nunca en el árbol de accesibilidad.
 
 - Un toque en el destino activo sube la lista al principio.
 - El detalle entra como pantalla nueva, nunca como pestaña dentro de la lista.
 - La vuelta siempre devuelve la posición de scroll.
+- El botón flotante se apoya 16dp por encima de la píldora, nunca a su lado.
 
 ### Listas
 
@@ -350,7 +361,7 @@ dividida en cuatro secciones. Las capturas están en `design/capturas/`.
 | Sección | Contenido |
 |---|---|
 | Iconos | 48 componentes de Material Symbols Rounded, color ligado a variable |
-| Componentes | Barra de estado, barra de gesto, avatar (40/48/72), chip de estado (4), chip de filtro, item y barra de navegación corta, burbuja (3), fila de chat (4 variantes), botón flotante, progreso ondulado |
+| Componentes | Barra de estado, barra de gesto, avatar (40/48/72), chip de estado (4), chip de filtro, píldora de navegación flotante, burbuja (3), fila de chat (4 variantes), botón flotante, progreso ondulado |
 | Pantallas | 01 Chats, 02 Conversación, 03 Ficha del prospecto, 04 Prospectos, 05 Visitas, 06 Perfil, 07 Vincular WhatsApp |
 | Estados | Lista vacía, carga con esqueletos, error y sin conexión |
 | Modo oscuro | Chats, Conversación y Ficha con el modo Oscuro de las variables aplicado |
@@ -365,7 +376,7 @@ cambia las cinco secciones a la vez, y el mismo cambio en
 | Cambio | Por qué |
 |---|---|
 | Paleta de marca aplicada sobre el sistema | Los 55 tokens cambiaron de valor y las 14 pantallas se recolorearon solas |
-| Navegación inferior a barra corta de 64dp | Recupera 16dp de alto y el indicador responde al toque |
+| Navegación inferior a píldora flotante | Despega del borde, deja respirar la lista y el activo se nombra |
 | El chip de etapa sale de la fila salvo que haya acción pendiente | La lista deja de ser un semáforo de seis colores |
 | Seis colores de etapa pasan a cuatro de estado | El color dice de quién depende la siguiente acción |
 | La búsqueda es la barra superior de Chats | Es lo primero que hace el promotor al abrir |
