@@ -327,6 +327,26 @@ Sin registro, sin contraseña, sin tour de cinco pantallas, sin pantalla de
 marca. El promotor ya tiene cuenta en la empresa y lo único que la app necesita
 de él es el teléfono.
 
+### Registrar un prospecto
+
+Cuatro pantallas, y dos formas de entrar: el botón flotante de Chats o una
+conversación con un número que todavía no tiene expediente.
+
+1. **Menú de nuevo.** El botón flotante abre dos opciones: prospecto nuevo y
+   chat nuevo. El resto de la pantalla se oscurece.
+2. **Nuevo prospecto.** Nombre y teléfono son lo único obligatorio. Lo que
+   solicita se elige con chips, y la colonia es opcional. El botón dice
+   "Guardar y abrir chat" porque eso es lo que de verdad pasa.
+3. **Guardar desde un chat.** Una hoja sobre la conversación, con el teléfono
+   ya resuelto y un solo campo que llenar. Es el camino más frecuente: el
+   prospecto escribe primero.
+4. **Prospecto creado.** Confirma y encadena la siguiente acción, que siempre
+   es la misma: pedirle los documentos.
+
+La regla detrás: el alta nunca pide más de lo que el promotor tiene en la mano
+en ese momento. Todo lo demás lo completa el expediente con lo que el prospecto
+vaya mandando.
+
 ### Chats
 
 La pantalla de trabajo. Encima de todo, la búsqueda. Después los filtros, y la
@@ -372,20 +392,25 @@ lista ocupa el resto.
 
 ## 7. Qué hay en el archivo de Figma
 
-El archivo se rehízo entero con este sistema. Página `ValeExpress Promotores`,
-dividida en cuatro secciones. Las capturas están en `design/capturas/`.
+Las pantallas se agrupan por lo que el promotor está intentando hacer, no por
+el orden en que se dibujaron. Cada sección es una tarea suya.
 
-| Sección | Contenido |
+| Sección | Pantallas |
 |---|---|
-| Iconos | 48 componentes de Material Symbols Rounded, color ligado a variable |
-| Componentes | Barra de estado, barra de gesto, avatar (40/48/72), chip de estado (4), chip de filtro, píldora de navegación (4 destinos), burbuja (3), fila de chat (4), botón flotante, progreso ondulado |
-| Pantallas | 00 Bienvenida, 01 Chats, 02 Conversación, 03 Ficha del prospecto, 04 Prospectos, 05 Visitas, 06 Perfil, 07 Vincular WhatsApp, 08 WhatsApp vinculado |
-| Estados | Lista vacía, carga con esqueletos, error y sin conexión |
-| Modo oscuro | Chats, Conversación y Ficha con el modo Oscuro de las variables aplicado |
+| Iconos | 48 componentes de Material Symbols Rounded |
+| Componentes | Los once del sistema, con sus variantes |
+| 1 Entrar y vincular | Bienvenida, Vincular WhatsApp, WhatsApp vinculado |
+| 2 Atender un chat | Chats, Conversación |
+| 3 Registrar un prospecto | Menú de nuevo, Nuevo prospecto, Guardar desde un chat, Prospecto creado |
+| 4 Seguir el expediente | Prospectos, Ficha del prospecto |
+| 5 Organizar el día | Visitas |
+| 6 Cuenta | Perfil |
+| Estados de pantalla | Vacía, cargando, con error, sin conexión |
+| Modo oscuro | Chats, Conversación y Ficha con el modo Oscuro aplicado |
 
 Todo el color sale de la colección `ValeExpress` (55 variables, modos Claro y
 Oscuro) y toda medida de la colección `Medida` (17 variables). Cambiar un token
-en Figma cambia las cinco secciones a la vez, y el mismo cambio en
+en Figma cambia todas las secciones a la vez, y el mismo cambio en
 `design/generar-paleta.mjs` lo lleva al código.
 
 ### Cómo está construida la librería
