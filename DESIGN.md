@@ -376,16 +376,22 @@ La pantalla donde el promotor responde a "¿qué me falta con este?".
 
 - Encabezado con avatar, nombre, teléfono y estado.
 - Cuatro acciones en fila: Mensaje, Llamar, Agendar, Documentos.
+- **Avance a distribuidor en horizontal**, justo debajo de las acciones: cinco
+  círculos unidos por una línea, los cumplidos en esmeralda con palomita, el
+  actual en el color principal, los que faltan con borde. Debajo, una franja
+  ámbar con lo que falta para pasar al siguiente.
 - **El negocio**, que es lo que distingue a un distribuidor de un cliente
   cualquiera: nombre, giro, horario y dónde está.
-- **Avance a distribuidor**, el bloque principal: cinco pasos, el actual
-  marcado y con el detalle de qué falta.
 - **Documentos** con su contador y un botón de pedir junto a cada uno que no
   ha llegado, porque pedirlos es la acción que más repite el promotor.
 - Próxima visita y notas, cada una como bloque propio.
 
-Los cinco pasos del avance son una propuesta a confirmar: primer contacto,
-visita al negocio, documentos, contrato firmado y primer pedido.
+El avance va en horizontal porque en vertical gastaba media pantalla para
+decir una sola cosa: por dónde va. Cada paso es una columna del mismo ancho,
+así que los círculos quedan equidistantes y las líneas se estiran solas.
+
+Los cinco pasos del avance son una propuesta a confirmar: contacto, visita,
+documentos, contrato y pedido.
 
 ### Vincular WhatsApp
 
