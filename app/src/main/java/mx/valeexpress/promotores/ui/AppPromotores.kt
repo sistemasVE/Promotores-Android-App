@@ -15,15 +15,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import mx.valeexpress.promotores.datos.PasoEmbudo
 import mx.valeexpress.promotores.datos.RepositorioCrm
 import mx.valeexpress.promotores.datos.RepositorioEnMemoria
 import mx.valeexpress.promotores.ui.componentes.NavbarFlotante
 import mx.valeexpress.promotores.ui.navegacion.Destino
+import mx.valeexpress.promotores.ui.navegacion.Rutas
 import mx.valeexpress.promotores.ui.pantallas.PantallaChats
+import mx.valeexpress.promotores.ui.pantallas.PantallaCuenta
+import mx.valeexpress.promotores.ui.pantallas.PantallaPerfilProspecto
+import mx.valeexpress.promotores.ui.pantallas.PantallaProspectos
+import mx.valeexpress.promotores.ui.pantallas.PantallaVisitas
 
 /**
  * Raiz de la app: el grafo de navegacion y la pildora que flota encima.
@@ -53,13 +61,58 @@ fun AppPromotores(
                     val chats by repositorio.chats.collectAsState(initial = emptyList())
                     PantallaChats(
                         chats = chats,
-                        alAbrirChat = { },
+                        alAbrirChat = { chat ->
+                            chat.prospectoId?.let { navController.navigate(Rutas.perfilProspecto(it)) }
+                        },
                         espacioInferior = PaddingValues(bottom = Espacio.xxlPlus),
                     )
                 }
-                composable(Destino.PROSPECTOS.ruta) { EnConstruccion(Destino.PROSPECTOS.etiqueta) }
-                composable(Destino.VISITAS.ruta) { EnConstruccion(Destino.VISITAS.etiqueta) }
-                composable(Destino.PERFIL.ruta) { EnConstruccion(Destino.PERFIL.etiqueta) }
+                composable(Destino.PROSPECTOS.ruta) {
+                    val prospectos by repositorio.prospectos.collectAsState(initial = emptyList())
+                    PantallaProspectos(
+                        prospectos = prospectos,
+                        alAbrirProspecto = { navController.navigate(Rutas.perfilProspecto(it.id)) },
+                        alAbrirChat = { navController.navigate(Destino.CHATS.ruta) },
+                        espacioInferior = PaddingValues(bottom = Espacio.xxlPlus),
+                    )
+                }
+                composable(Destino.VISITAS.ruta) {
+                    val visitas by repositorio.visitas.collectAsState(initial = emptyList())
+                    PantallaVisitas(
+                        visitas = visitas,
+                        alAbrirVisita = { navController.navigate(Rutas.perfilProspecto(it.prospectoId)) },
+                        espacioInferior = PaddingValues(bottom = Espacio.xxlPlus),
+                    )
+                }
+                composable(Destino.PERFIL.ruta) {
+                    val prospectos by repositorio.prospectos.collectAsState(initial = emptyList())
+                    PantallaCuenta(
+                        nombre = "Laura Beltran",
+                        telefonoVinculado = "+52 667 100 0001",
+                        cerradosDelMes = prospectos.count { it.paso == PasoEmbudo.PEDIDO },
+                        enProceso = prospectos.count { it.paso != PasoEmbudo.PEDIDO },
+                        espacioInferior = PaddingValues(bottom = Espacio.xxlPlus),
+                    )
+                }
+
+                composable(
+                    route = Rutas.PERFIL_PROSPECTO,
+                    arguments = listOf(navArgument("prospectoId") { type = NavType.StringType }),
+                ) { entrada ->
+                    val id = entrada.arguments?.getString("prospectoId")
+                    val prospecto = id?.let(repositorio::prospecto)
+                    if (prospecto == null) {
+                        // Un id que ya no existe no debe dejar la pantalla en blanco.
+                        EnConstruccion("Ese prospecto ya no esta")
+                    } else {
+                        PantallaPerfilProspecto(
+                            prospecto = prospecto,
+                            alVolver = { navController.popBackStack() },
+                            alConsultarBuro = { },
+                            alAbrirChat = { navController.navigate(Destino.CHATS.ruta) },
+                        )
+                    }
+                }
             }
 
             // La pildora solo aparece en los destinos que lleva: en una

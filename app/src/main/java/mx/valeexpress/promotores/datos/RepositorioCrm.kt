@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 interface RepositorioCrm {
     val prospectos: Flow<List<Prospecto>>
     val chats: Flow<List<Chat>>
+    val visitas: Flow<List<Visita>>
     fun prospecto(id: String): Prospecto?
     fun chat(id: String): Chat?
 }
@@ -28,13 +29,16 @@ interface RepositorioCrm {
 class RepositorioEnMemoria(
     prospectosIniciales: List<Prospecto> = ProspectosDeEjemplo.todos,
     chatsIniciales: List<Chat> = ChatsDeEjemplo.todos,
+    visitasIniciales: List<Visita> = VisitasDeEjemplo.todas,
 ) : RepositorioCrm {
 
     private val _prospectos = MutableStateFlow(prospectosIniciales)
     private val _chats = MutableStateFlow(chatsIniciales)
+    private val _visitas = MutableStateFlow(visitasIniciales)
 
     override val prospectos = _prospectos.asStateFlow()
     override val chats = _chats.asStateFlow()
+    override val visitas = _visitas.asStateFlow()
 
     override fun prospecto(id: String): Prospecto? = _prospectos.value.find { it.id == id }
 
