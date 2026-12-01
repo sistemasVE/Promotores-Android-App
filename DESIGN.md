@@ -31,8 +31,11 @@ Valen para cada pantalla, cada componente y cada parche de una línea.
 
 ## 2. Para quién se diseña
 
-El usuario es un promotor de crédito en campo. De ahí salen las decisiones, no
-de un gusto estético:
+El usuario es un promotor de ValeExpress en campo, y lo que persigue es un
+**prospecto a distribuidor**: alguien que va a vender el producto, no alguien
+que pide un crédito. No hay catálogo de productos ni tipos de solicitud que
+elegir, porque el CRM maneja un solo tipo de prospecto. De ahí salen las
+decisiones, no de un gusto estético:
 
 | Realidad de uso | Lo que obliga en el diseño |
 |---|---|
@@ -334,9 +337,10 @@ conversación con un número que todavía no tiene expediente.
 
 1. **Menú de nuevo.** El botón flotante abre dos opciones: prospecto nuevo y
    chat nuevo. El resto de la pantalla se oscurece.
-2. **Nuevo prospecto.** Nombre y teléfono son lo único obligatorio. Lo que
-   solicita se elige con chips, y la colonia es opcional. El botón dice
-   "Guardar y abrir chat" porque eso es lo que de verdad pasa.
+2. **Nuevo distribuidor.** Nombre y teléfono son lo único obligatorio, y la
+   colonia es opcional. No hay que elegir producto: todo prospecto de este
+   CRM es a distribuidor. El botón dice "Guardar y abrir chat" porque eso es
+   lo que de verdad pasa.
 3. **Guardar desde un chat.** Una hoja sobre la conversación, con el teléfono
    ya resuelto y un solo campo que llenar. Es el camino más frecuente: el
    prospecto escribe primero.
@@ -401,7 +405,7 @@ el orden en que se dibujaron. Cada sección es una tarea suya.
 | Componentes | Los once del sistema, con sus variantes |
 | 1 Entrar y vincular | Bienvenida, Vincular WhatsApp, WhatsApp vinculado |
 | 2 Atender un chat | Chats, Conversación |
-| 3 Registrar un prospecto | Menú de nuevo, Nuevo prospecto, Guardar desde un chat, Prospecto creado |
+| 3 Registrar un prospecto | Menú de nuevo, Nuevo distribuidor, Guardar desde un chat, Prospecto creado |
 | 4 Seguir el expediente | Prospectos, Ficha del prospecto |
 | 5 Organizar el día | Visitas |
 | 6 Cuenta | Perfil |
