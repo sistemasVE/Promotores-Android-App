@@ -111,9 +111,9 @@ número dice en qué paso va.**
 
 | Situación | Color | Ejemplo de etapa |
 |---|---|---|
-| Espera algo del promotor | `LocalEstadoColors.accion` (ámbar `#ffddb5`) | Nuevo, Revisando expediente |
-| Espera a un tercero | `secondaryContainer` (piedra) | Consultando CC |
-| Cerró a favor | `LocalEstadoColors.completo` (esmeralda `#b2f0cf`) | Resultado expediente aprobado |
+| Espera algo del promotor | `LocalEstadoColors.accion` (ámbar `#ffddb5`) | Nuevo, Contrato en revisión |
+| Espera a un tercero | `secondaryContainer` (piedra) | Esperando documentos |
+| Cerró a favor | `LocalEstadoColors.completo` (esmeralda `#b2f0cf`) | Con primer pedido |
 | Cerrado sin avance | `surfaceContainerHighest` con texto `onSurfaceVariant` | Sin prospecto |
 
 Cuatro colores en vez de seis, y el ámbar deja de ser decorativo: significa "te
@@ -382,8 +382,9 @@ La pantalla donde el promotor responde a "¿qué me falta con este?".
   ámbar con lo que falta para pasar al siguiente.
 - **El negocio**, que es lo que distingue a un distribuidor de un cliente
   cualquiera: nombre, giro, horario y dónde está.
-- **Documentos** con su contador y un botón de pedir junto a cada uno que no
-  ha llegado, porque pedirlos es la acción que más repite el promotor.
+- **Documentos**: la INE por sus dos caras, frente y reverso, con su contador
+  y un botón de pedir junto a la que no ha llegado, porque pedirla es la
+  acción que más repite el promotor.
 - Próxima visita y notas, cada una como bloque propio.
 
 El avance va en horizontal porque en vertical gastaba media pantalla para
@@ -392,6 +393,11 @@ así que los círculos quedan equidistantes y las líneas se estiran solas.
 
 Los cinco pasos del avance son una propuesta a confirmar: contacto, visita,
 documentos, contrato y pedido.
+
+El expediente son dos documentos y nada más: la INE por el frente y por el
+reverso. Sin comprobante de domicilio ni RFC. Eso cambia el tono de toda la
+app: pedir el expediente es pedir dos fotos, no reunir una carpeta, y por eso
+el mensaje de la plantilla cabe en una línea.
 
 ### Vincular WhatsApp
 
