@@ -112,12 +112,12 @@ número dice en qué paso va.**
 | Situación | Color | Ejemplo de etapa |
 |---|---|---|
 | Espera algo del promotor | `LocalEstadoColors.accion` (ámbar `#ffddb5`) | Nuevo, Contrato en revisión |
-| Espera a un tercero | `secondaryContainer` (piedra) | Esperando documentos |
+| Espera a un tercero | `secondaryContainer` (piedra) | Esperando buró |
 | Cerró a favor | `LocalEstadoColors.completo` (esmeralda `#b2f0cf`) | Con primer pedido |
 | Cerrado sin avance | `surfaceContainerHighest` con texto `onSurfaceVariant` | Sin prospecto |
 
 Cuatro colores en vez de seis, y el ámbar deja de ser decorativo: significa "te
-toca a ti". El avance (3 de 5) se comunica con el indicador de progreso y el
+toca a ti". El avance (2 de 5) se comunica con el indicador de progreso y el
 número del paso.
 
 ### 3.2 Tipografía
@@ -393,8 +393,10 @@ El avance va en horizontal porque en vertical gastaba media pantalla para
 decir una sola cosa: por dónde va. Cada paso es una columna del mismo ancho,
 así que los círculos quedan equidistantes y las líneas se estiran solas.
 
-Los cinco pasos del avance son una propuesta a confirmar: contacto, visita,
-documentos, contrato y pedido.
+Los cinco pasos del embudo son contacto, documentos, buró, contrato y pedido.
+La visita no es un paso: es el medio para firmar el contrato, y por eso vive
+como bloque propio y como pantalla, no como etapa. El buró sí lo es, porque
+es el punto donde un prospecto deja de avanzar.
 
 El expediente son dos documentos y nada más: la INE por el frente y por el
 reverso. Sin comprobante de domicilio ni RFC. Eso cambia el tono de toda la
