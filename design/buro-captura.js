@@ -8,18 +8,6 @@ for (const h of [...seccion.children]) {
   if (h.name.startsWith('B2 ') || h.name.startsWith('B3 ')) h.remove();
 }
 
-function pasos(actual, total) {
-  const f = marco('pasos', { gap: 'xs' });
-  for (let i = 0; i < total; i++) {
-    const s = marco('paso', { radio: 'radio/full', fill: i < actual ? 'primary' : 'surfaceContainerHighest' });
-    f.appendChild(s);
-    s.layoutGrow = 1;
-    s.counterAxisSizingMode = 'FIXED';
-    s.resize(40, 4);
-  }
-  return f;
-}
-
 // ── B2 · INE frente (visor) ───────────────────────────────────────────────
 function visor(nombre) {
   const v = marco(nombre, {
@@ -45,7 +33,7 @@ function encuadre(conFoto) {
 }
 
 const b2 = nuevaPantalla('B2 INE frente', 'INE · Frente');
-mete(b2.contenido, pasos(2, 4));
+mete(b2.contenido, barraPasos(2, 4));
 // El contenido fija su alto antes de que el visor pida llenarlo: sin esto el
 // padre sigue en AUTO y el hijo con layoutGrow colapsa a su minimo.
 b2.contenido.layoutGrow = 1;
@@ -77,7 +65,7 @@ b2.contenido.clipsContent = true;
 
 // ── B3 · INE reverso (foto tomada) ────────────────────────────────────────
 const b3 = nuevaPantalla('B3 INE reverso', 'INE · Reverso');
-mete(b3.contenido, pasos(3, 4));
+mete(b3.contenido, barraPasos(3, 4));
 b3.contenido.layoutGrow = 1;
 b3.contenido.paddingLeft = 0;
 b3.contenido.paddingRight = 0;

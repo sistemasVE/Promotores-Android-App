@@ -5,7 +5,9 @@ await init();
 
 // El embudo real: la visita no es una etapa, es el medio para firmar el
 // contrato. El buro si lo es, porque decide si el prospecto sigue.
-const PASOS = ['Contacto', 'Documentos', 'Buro', 'Contrato', 'Pedido'];
+// "INE" y no "Documentos": el expediente son dos fotos de la credencial, y la
+// etiqueta larga dejaba 12px de hueco con su vecina contra los 24 del resto.
+const PASOS = ['Contacto', 'INE', 'Buro', 'Contrato', 'Pedido'];
 const ACTUAL = 2; // Maria tiene el frente de la INE y le falta el reverso.
 
 /** Un paso del pipeline: marca con sus conectores y etiqueta debajo. */

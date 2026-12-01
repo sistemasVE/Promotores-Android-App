@@ -216,6 +216,26 @@ function casilla(marcada) {
 }
 
 /**
+ * Barra de pasos del wizard: un segmento por paso, los recorridos en color.
+ * El orden importa: `resize` fija el ancho y pisa el `layoutGrow`, asi que el
+ * grow va despues o los segmentos se quedan en 40 y la barra no llena.
+ */
+function barraPasos(actual, total) {
+  const f = marco('pasos', { gap: 'xs' });
+  for (let i = 0; i < total; i++) {
+    const s = marco('paso', {
+      radio: 'radio/full',
+      fill: i < actual ? 'primary' : 'surfaceContainerHighest',
+    });
+    f.appendChild(s);
+    s.counterAxisSizingMode = 'FIXED';
+    s.resize(40, 4);
+    s.layoutGrow = 1;
+  }
+  return f;
+}
+
+/**
  * Pantalla nueva clonada de una existente: hereda barra de estado, barra
  * superior y barra de gestos, que son identicas en toda la app.
  */

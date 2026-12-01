@@ -45,20 +45,8 @@ const AVISO = [
   ['TUS DERECHOS', 'Puedes acceder, rectificar, cancelar u oponerte al tratamiento escribiendo a privacidad@valeexpress.mx. Tambien puedes revocar esta autorizacion.'],
 ];
 
-function pasos(actual, total) {
-  const f = marco('pasos', { gap: 'xs' });
-  for (let i = 0; i < total; i++) {
-    const s = marco('paso', { radio: 'radio/full', fill: i < actual ? 'primary' : 'surfaceContainerHighest' });
-    f.appendChild(s);
-    s.layoutGrow = 1;
-    s.counterAxisSizingMode = 'FIXED';
-    s.resize(40, 4);
-  }
-  return f;
-}
-
 const b1 = nuevaPantalla('B1 Aviso de privacidad', 'Aviso de privacidad');
-mete(b1.contenido, pasos(1, 4));
+mete(b1.contenido, barraPasos(1, 4));
 const tAviso = tarjeta('Aviso');
 mete(b1.contenido, tAviso);
 for (const [encabezado, cuerpo] of AVISO) {

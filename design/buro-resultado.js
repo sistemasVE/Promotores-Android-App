@@ -8,18 +8,6 @@ for (const h of [...seccion.children]) {
   if (/^B[45678] /.test(h.name)) h.remove();
 }
 
-function pasos(actual, total) {
-  const f = marco('pasos', { gap: 'xs' });
-  for (let i = 0; i < total; i++) {
-    const s = marco('paso', { radio: 'radio/full', fill: i < actual ? 'primary' : 'surfaceContainerHighest' });
-    f.appendChild(s);
-    s.layoutGrow = 1;
-    s.counterAxisSizingMode = 'FIXED';
-    s.resize(40, 4);
-  }
-  return f;
-}
-
 /**
  * Campo de formulario. Los que vienen del OCR de la INE no se editan: van sin
  * borde, sobre fondo lleno y con la marca de su origen.
@@ -69,7 +57,7 @@ async function consentimiento(padre, marcada, leyenda) {
 
 // ── B4 · Datos del prospecto ──────────────────────────────────────────────
 const b4 = nuevaPantalla('B4 Datos del prospecto', 'Datos del prospecto');
-mete(b4.contenido, pasos(4, 4));
+mete(b4.contenido, barraPasos(4, 4));
 
 const identidad = tarjeta('Identidad');
 mete(b4.contenido, identidad);

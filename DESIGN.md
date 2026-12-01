@@ -394,6 +394,9 @@ decir una sola cosa: por dónde va. Cada paso es una columna del mismo ancho,
 así que los círculos quedan equidistantes y las líneas se estiran solas.
 
 Los cinco pasos del embudo son contacto, documentos, buró, contrato y pedido.
+En el pipeline el segundo se etiqueta **INE**, no "Documentos": con las cinco
+columnas del mismo ancho, la palabra larga dejaba 12 píxeles de aire con su
+vecina contra los 24 del resto, y además "INE" dice exactamente qué falta.
 La visita no es un paso: es el medio para firmar el contrato, y por eso vive
 como bloque propio y como pantalla, no como etapa. El buró sí lo es, porque
 es el punto donde un prospecto deja de avanzar.
