@@ -32,10 +32,12 @@ import mx.valeexpress.promotores.ui.componentes.NavbarFlotante
 import mx.valeexpress.promotores.ui.navegacion.Destino
 import mx.valeexpress.promotores.ui.navegacion.Rutas
 import mx.valeexpress.promotores.ui.pantallas.PantallaChats
+import mx.valeexpress.promotores.ui.pantallas.PantallaConversacion
 import mx.valeexpress.promotores.ui.pantallas.PantallaCuenta
 import mx.valeexpress.promotores.ui.pantallas.PantallaPerfilProspecto
 import mx.valeexpress.promotores.ui.pantallas.PantallaProspectos
 import mx.valeexpress.promotores.ui.pantallas.PantallaVisitas
+import mx.valeexpress.promotores.ui.pantallas.buro.FlujoBuro
 
 /** Alto que ocupa la pildora flotante con su margen inferior. */
 private val ALTO_PILDORA = 72.dp
@@ -74,9 +76,7 @@ fun AppPromotores(
                     val chats by repositorio.chats.collectAsState(initial = emptyList())
                     PantallaChats(
                         chats = chats,
-                        alAbrirChat = { chat ->
-                            chat.prospectoId?.let { navController.navigate(Rutas.perfilProspecto(it)) }
-                        },
+                        alAbrirChat = { chat -> navController.navigate(Rutas.conversacion(chat.id)) },
                         espacioInferior = huecoBajoLaLista,
                     )
                 }
@@ -120,8 +120,45 @@ fun AppPromotores(
                         PantallaPerfilProspecto(
                             prospecto = prospecto,
                             alVolver = { navController.popBackStack() },
-                            alConsultarBuro = { },
+                                alConsultarBuro = { navController.navigate(Rutas.buro(prospecto.id)) },
                             alAbrirChat = { navController.navigate(Destino.CHATS.ruta) },
+                        )
+                    }
+                }
+
+                composable(
+                    route = Rutas.CONVERSACION,
+                    arguments = listOf(navArgument("chatId") { type = NavType.StringType }),
+                ) { entrada ->
+                    val chat = entrada.arguments?.getString("chatId")?.let(repositorio::chat)
+                    if (chat == null) {
+                        EnConstruccion("Esa conversacion ya no esta")
+                    } else {
+                        PantallaConversacion(
+                            nombre = chat.nombre,
+                            prospecto = chat.prospectoId?.let(repositorio::prospecto),
+                            mensajes = repositorio.mensajes(chat.id),
+                            plantillas = repositorio.plantillas,
+                            alVolver = { navController.popBackStack() },
+                            alVerFicha = {
+                                chat.prospectoId?.let { navController.navigate(Rutas.perfilProspecto(it)) }
+                            },
+                        )
+                    }
+                }
+
+                composable(
+                    route = Rutas.BURO,
+                    arguments = listOf(navArgument("prospectoId") { type = NavType.StringType }),
+                ) { entrada ->
+                    val prospecto = entrada.arguments?.getString("prospectoId")?.let(repositorio::prospecto)
+                    if (prospecto == null) {
+                        EnConstruccion("Ese prospecto ya no esta")
+                    } else {
+                        FlujoBuro(
+                            prospecto = prospecto,
+                            alSalir = { navController.popBackStack() },
+                            alTerminar = { navController.popBackStack() },
                         )
                     }
                 }

@@ -1,0 +1,206 @@
+package mx.valeexpress.promotores.ui.pantallas
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.outlined.Call
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import mx.valeexpress.promotores.datos.Mensaje
+import mx.valeexpress.promotores.datos.PasoEmbudo
+import mx.valeexpress.promotores.datos.Plantilla
+import mx.valeexpress.promotores.datos.Prospecto
+import mx.valeexpress.promotores.ui.Espacio
+import mx.valeexpress.promotores.ui.componentes.Avatar
+import mx.valeexpress.promotores.ui.componentes.Burbuja
+import mx.valeexpress.promotores.ui.componentes.ChipEstado
+import mx.valeexpress.promotores.ui.componentes.TamanoAvatar
+
+/**
+ * La conversacion con un prospecto.
+ *
+ * Bajo la barra superior va una franja con el estado del expediente: el
+ * promotor contesta sabiendo en que paso va, sin salir del chat.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PantallaConversacion(
+    nombre: String,
+    prospecto: Prospecto?,
+    mensajes: List<Mensaje>,
+    plantillas: List<Plantilla>,
+    alVolver: () -> Unit,
+    alVerFicha: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var borrador by remember { mutableStateOf("") }
+
+    Column(modifier = modifier) {
+        TopAppBar(
+            navigationIcon = {
+                IconButton(onClick = alVolver) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+                }
+            },
+            title = {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(Espacio.m),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Avatar(
+                        iniciales = prospecto?.iniciales ?: nombre.take(2).uppercase(),
+                        tamano = TamanoAvatar.LISTA,
+                    )
+                    Text(text = nombre, style = MaterialTheme.typography.titleMedium)
+                }
+            },
+            actions = {
+                IconButton(onClick = { }) {
+                    Icon(Icons.Outlined.Call, contentDescription = "Llamar")
+                }
+            },
+        )
+
+        prospecto?.let { FranjaDeExpediente(it, alVerFicha) }
+
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(Espacio.l),
+            verticalArrangement = Arrangement.spacedBy(Espacio.s),
+        ) {
+            items(mensajes, key = { it.id }) { mensaje -> Burbuja(mensaje) }
+        }
+
+        PlantillasRapidas(plantillas) { borrador = it.texto }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .imePadding()
+                .padding(horizontal = Espacio.l, vertical = Espacio.s),
+            horizontalArrangement = Arrangement.spacedBy(Espacio.s),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            OutlinedTextField(
+                value = borrador,
+                onValueChange = { borrador = it },
+                placeholder = { Text("Mensaje") },
+                shape = RoundedCornerShape(percent = 50),
+                modifier = Modifier.weight(1f),
+                maxLines = 4,
+            )
+            Surface(
+                onClick = { borrador = "" },
+                shape = RoundedCornerShape(percent = 50),
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(56.dp),
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.Send,
+                        contentDescription = "Enviar",
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FranjaDeExpediente(prospecto: Prospecto, alVerFicha: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Espacio.l, vertical = Espacio.s),
+            horizontalArrangement = Arrangement.spacedBy(Espacio.m),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ChipEstado(etiqueta = prospecto.etapa, seguimiento = prospecto.seguimiento)
+            Text(
+                text = "Paso ${prospecto.paso.numero} de ${PasoEmbudo.total}",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = "Ver ficha",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.clickable(onClick = alVerFicha),
+            )
+        }
+    }
+}
+
+@Composable
+private fun PlantillasRapidas(plantillas: List<Plantilla>, alElegir: (Plantilla) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = Espacio.l, vertical = Espacio.xs),
+        horizontalArrangement = Arrangement.spacedBy(Espacio.s),
+    ) {
+        plantillas.forEach { plantilla ->
+            Surface(
+                onClick = { alElegir(plantilla) },
+                shape = RoundedCornerShape(percent = 50),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = Espacio.m, vertical = Espacio.s),
+                    horizontalArrangement = Arrangement.spacedBy(Espacio.xs),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Bolt,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = plantilla.etiqueta,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+        }
+    }
+}

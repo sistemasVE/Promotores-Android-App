@@ -36,6 +36,7 @@ fun PromotoresTheme(
         CompositionLocalProvider(
             LocalEstadoColors provides if (oscuro) EstadoOscuro else EstadoClaro,
             LocalAcentos provides if (oscuro) AcentosOscuro else AcentosClaro,
+            LocalVisor provides Visor,
             content = content,
         )
     }
@@ -101,6 +102,24 @@ internal val AcentosOscuro = AcentoColors(
 )
 
 val LocalAcentos = staticCompositionLocalOf { AcentosClaro }
+
+/**
+ * La superficie del visor de camara.
+ *
+ * No es un rol invertido: es oscura en los dos modos. Con `inverseSurface`
+ * el visor salia blanco en modo oscuro, y un encuadre claro ni se parece a
+ * lo que vera el promotor cuando la camara este de verdad detras. Por eso
+ * toma siempre el par inverso del esquema claro.
+ */
+@Immutable
+data class SuperficieDeVisor(val fondo: Color, val contenido: Color)
+
+internal val Visor = SuperficieDeVisor(
+    fondo = InverseSurfaceClaro,
+    contenido = InverseOnSurfaceClaro,
+)
+
+val LocalVisor = staticCompositionLocalOf { Visor }
 
 internal val EsquemaClaro: ColorScheme = lightColorScheme(
     primary = PrimaryClaro,

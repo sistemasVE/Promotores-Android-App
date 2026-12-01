@@ -36,7 +36,9 @@ enum class Destino(
 object Rutas {
     const val CONVERSACION = "conversacion/{chatId}"
     const val PERFIL_PROSPECTO = "prospecto/{prospectoId}"
+    const val BURO = "buro/{prospectoId}"
 
     fun conversacion(chatId: String) = "conversacion/$chatId"
     fun perfilProspecto(prospectoId: String) = "prospecto/$prospectoId"
+    fun buro(prospectoId: String) = "buro/$prospectoId"
 }

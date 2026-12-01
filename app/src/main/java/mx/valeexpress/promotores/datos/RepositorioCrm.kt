@@ -15,8 +15,15 @@ interface RepositorioCrm {
     val prospectos: Flow<List<Prospecto>>
     val chats: Flow<List<Chat>>
     val visitas: Flow<List<Visita>>
+
+    /** Respuestas de un toque, iguales para todas las conversaciones. */
+    val plantillas: List<Plantilla>
+
     fun prospecto(id: String): Prospecto?
     fun chat(id: String): Chat?
+
+    /** El hilo de una conversacion. */
+    fun mensajes(chatId: String): List<Mensaje>
 }
 
 /**
@@ -43,4 +50,15 @@ class RepositorioEnMemoria(
     override fun prospecto(id: String): Prospecto? = _prospectos.value.find { it.id == id }
 
     override fun chat(id: String): Chat? = _chats.value.find { it.id == id }
+
+    override val plantillas: List<Plantilla> = ConversacionDeEjemplo.plantillas
+
+    /**
+     * Solo el hilo de Maria esta escrito. Los demas abren vacios, que es
+     * mejor que ensenar los mensajes de otra persona.
+     */
+    override fun mensajes(chatId: String): List<Mensaje> =
+        if (chatId == CHAT_DE_MARIA) ConversacionDeEjemplo.deMaria else emptyList()
 }
+
+private const val CHAT_DE_MARIA = "c-001"

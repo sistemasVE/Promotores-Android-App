@@ -1,6 +1,8 @@
 package mx.valeexpress.promotores
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -40,9 +42,10 @@ class RecorridoDeLaAppTest {
         }
     }
 
-    /** Abre el perfil de Maria desde su chat. */
+    /** Abre el perfil de Maria desde la lista de prospectos. */
     private fun abrePerfilDeMaria() {
         arranca()
+        compose.onNodeWithContentDescription("Prospectos").performClick()
         compose.onNodeWithText("Maria Rodriguez").performClick()
     }
 
@@ -61,7 +64,6 @@ class RecorridoDeLaAppTest {
         compose.onNodeWithText("Perfil del prospecto").assertIsDisplayed()
         compose.onNodeWithText(ProspectosDeEjemplo.maria.curp).performScrollTo().assertIsDisplayed()
     }
-
     @Test
     fun el_perfil_muestra_el_avance_y_lo_que_falta() {
         abrePerfilDeMaria()
@@ -110,5 +112,50 @@ class RecorridoDeLaAppTest {
         compose.onNodeWithContentDescription("Perfil").performClick()
         compose.onNodeWithText("Laura Beltran").assertIsDisplayed()
         compose.onNodeWithText("Este mes").assertIsDisplayed()
+    }
+
+    @Test
+    fun un_chat_abre_su_conversacion_con_el_hilo() {
+        arranca()
+        compose.onNodeWithText("Maria Rodriguez").performClick()
+        compose.onNodeWithText("Hola, si, buenos dias").assertIsDisplayed()
+        compose.onNodeWithText("Pedir INE").assertIsDisplayed()
+    }
+
+    @Test
+    fun la_conversacion_dice_en_que_paso_va_y_lleva_a_la_ficha() {
+        arranca()
+        compose.onNodeWithText("Maria Rodriguez").performClick()
+        compose.onNodeWithText("Paso 2 de 5").assertIsDisplayed()
+        compose.onNodeWithText("Ver ficha").performClick()
+        compose.onNodeWithText("Perfil del prospecto").assertIsDisplayed()
+    }
+
+    @Test
+    fun el_flujo_de_buro_empieza_por_el_aviso_de_privacidad() {
+        abrePerfilDeMaria()
+        compose.onNodeWithText("Consultar buro de credito").performScrollTo().performClick()
+        compose.onNodeWithText("Aviso de privacidad").assertIsDisplayed()
+        compose.onNodeWithText("QUE DATOS RECABAMOS").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun no_se_puede_continuar_sin_aceptar_el_aviso() {
+        abrePerfilDeMaria()
+        compose.onNodeWithText("Consultar buro de credito").performScrollTo().performClick()
+        compose.onNodeWithText("Continuar").performScrollTo().assertIsNotEnabled()
+        compose.onNode(hasText("He leido", substring = true)).performScrollTo().performClick()
+        compose.onNodeWithText("Continuar").assertIsEnabled()
+    }
+
+    @Test
+    fun tras_aceptar_el_aviso_toca_capturar_la_INE() {
+        abrePerfilDeMaria()
+        compose.onNodeWithText("Consultar buro de credito").performScrollTo().performClick()
+        compose.onNode(hasText("He leido", substring = true)).performScrollTo().performClick()
+        compose.onNodeWithText("Continuar").performScrollTo().performClick()
+        compose.onNodeWithText("Centra el frente de la INE en el marco").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Tomar la foto").performClick()
+        compose.onNodeWithText("Usar esta foto").assertIsDisplayed()
     }
 }
