@@ -3,6 +3,10 @@
     "id": "0:1",
     "pagina": "ValeExpress Promotores"
   },
+  "fileKey": "pvZLKGpGNRwKu18w8z9gqk",
+  "url": "https://www.figma.com/design/pvZLKGpGNRwKu18w8z9gqk/CRM-Promotoria-VE",
+  "actualizado": "2026-12-01",
+  "nota": "Identificadores del archivo de Figma. Sirven para volver a tocar un nodo sin adivinar su id.",
   "colecciones": {
     "Medida": "VariableCollectionId:12:463",
     "ValeExpress": "VariableCollectionId:12:410"
@@ -25,32 +29,54 @@
     "variables": 72
   },
   "pantallas": {
-    "00 Bienvenida": "33:520",
+    "00 Bienvenida": "45:654",
     "01 Chats": "19:20",
     "01 Chats (oscuro)": "24:526",
     "02 Conversacion": "19:153",
     "02 Conversacion (oscuro)": "24:567",
-    "03 Ficha del prospecto": "21:423",
-    "03 Ficha del prospecto (oscuro)": "24:621",
+    "03 Perfil del prospecto": "66:935",
+    "03 Perfil del prospecto (oscuro)": "68:949",
     "04 Prospectos": "21:526",
     "05 Visitas": "21:156",
     "06 Perfil": "21:276",
     "07 Vincular WhatsApp": "21:350",
     "08 WhatsApp vinculado": "33:574",
+    "Avatar": "56:839",
+    "B1 Aviso de privacidad": "77:946",
+    "B2 INE frente": "78:983",
+    "B3 INE reverso": "78:1072",
+    "B4 Datos del prospecto": "79:983",
+    "B5 Autorizar con NIP": "79:1124",
+    "B6 Consultando": "79:1237",
+    "B7 Buro aprobado": "79:1329",
+    "B8 Buro rechazado": "79:1420",
+    "Burbuja": "56:903",
+    "Chip de estado": "56:826",
     "E1 Prospectos vacio": "24:270",
     "E2 Prospectos cargando": "24:318",
     "E3 Prospectos con error": "24:393",
-    "E4 Chats sin conexion": "24:441"
+    "E4 Chats sin conexion": "24:441",
+    "Fila de chat": "56:865",
+    "Filter chip": "56:851",
+    "Navbar flotante": "56:920",
+    "R1 Menu de nuevo": "48:651",
+    "R2 Nuevo prospecto": "48:788",
+    "R3 Guardar desde un chat": "49:774",
+    "R4 Prospecto creado": "49:887",
+    "Sistema y acciones": "56:981"
   },
   "secciones": {
-    "Componentes": "15:2",
-    "Estados": "24:269",
+    "1 Entrar y vincular": "46:651",
+    "2 Atender un chat": "46:652",
+    "3 Registrar un prospecto": "46:653",
+    "4 Seguir el expediente": "46:654",
+    "5 Consultar el buro": "77:945",
+    "6 Organizar el dia": "46:655",
+    "7 Cuenta": "46:656",
+    "Componentes": "56:825",
+    "Estados de pantalla": "46:657",
     "Iconos": "13:2",
-    "Modo oscuro": "24:525",
-    "Pantallas": "18:71"
-  },
-  "fileKey": "pvZLKGpGNRwKu18w8z9gqk",
-  "url": "https://www.figma.com/design/pvZLKGpGNRwKu18w8z9gqk/CRM-Promotoria-VE",
-  "actualizado": "2026-12-01",
-  "nota": "Identificadores del archivo de Figma. Sirven para volver a tocar un nodo sin adivinar su id. Se regenera con design/generar-paleta.mjs no; se regenera leyendo el archivo."
+    "Maestros": "56:824",
+    "Modo oscuro": "46:658"
+  }
 }

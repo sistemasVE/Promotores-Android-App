@@ -386,6 +386,7 @@ La pantalla donde el promotor responde a "¿qué me falta con este?".
 - **Documentos**: la INE por sus dos caras, frente y reverso, con su contador
   y un botón de pedir junto a la que no ha llegado, porque pedirla es la
   acción que más repite el promotor.
+- **Buró de crédito** con su estado y el botón que abre la consulta.
 - Próxima visita y notas, cada una como bloque propio.
 
 El avance va en horizontal porque en vertical gastaba media pantalla para
@@ -403,6 +404,38 @@ el mensaje de la plantilla cabe en una línea.
 Los datos personales van justo bajo el avance porque son la ficha del
 prospecto. Eso deja la tarjeta de Documentos abajo del pliegue, así que la
 acción sube a la franja ámbar: ahí se lee qué falta y se pide sin bajar.
+
+Debajo de Documentos va la tarjeta del buró, con su estado y el botón que
+abre el flujo. Esa posición no es estética: la consulta necesita la INE, así
+que el promotor ve primero si ya la tiene.
+
+### Consultar el buró de crédito
+
+Ocho pantallas en fila, portadas del portal web de Capital Continental, que
+ya corre este flujo en producción. Lo que se trajo es la secuencia y las
+reglas legales; el aspecto es el de esta app.
+
+| Paso | Pantalla | Lo que decide |
+|---|---|---|
+| 1 | Aviso de privacidad | El aviso completo en una tarjeta que se desplaza, con la casilla al final |
+| 2 | INE frente | Visor con marco de credencial sobre fondo oscuro |
+| 3 | INE reverso | La foto ya tomada, con repetir o usarla |
+| 4 | Datos del prospecto | Identidad bloqueada por el OCR, domicilio editable y las dos autorizaciones |
+| 5 | Autorizar con NIP | Seis casillas, el número al que llegó y la espera para pedir otro |
+| 6 | Consultando | Tres fases con la actual marcada |
+| 7 | Aprobado | Folio, fecha y la invitación a agendar la visita |
+| 8 | Rechazado | Folio, resultado y la ventana para volver a intentarlo |
+
+Dos decisiones de esas pantallas vienen del flujo real y no se tocaron. La
+primera: el botón de continuar del aviso vive al final del texto, no en una
+barra fija, así que para llegar a él hay que recorrer el aviso entero. La
+segunda: los campos que salieron del OCR de la INE no se editan, van sobre
+fondo lleno y con la marca de su origen, porque un dato leído de la
+credencial no debería poder corregirse a mano sin dejar rastro.
+
+Lo que sí cambió es el idioma del dominio. Donde el portal habla de
+solicitud de crédito, aquí se habla de pasar a distribuidor, y el responsable
+de los datos es ValeExpress.
 
 ### Vincular WhatsApp
 
@@ -433,8 +466,9 @@ el orden en que se dibujaron. Cada sección es una tarea suya.
 | 2 Atender un chat | Chats, Conversación |
 | 3 Registrar un prospecto | Menú de nuevo, Nuevo distribuidor, Guardar desde un chat, Prospecto creado |
 | 4 Seguir el expediente | Prospectos, Perfil del prospecto |
-| 5 Organizar el día | Visitas |
-| 6 Cuenta | Perfil |
+| 5 Consultar el buró | Aviso, INE frente, INE reverso, Datos, NIP, Consultando, Aprobado, Rechazado |
+| 6 Organizar el día | Visitas |
+| 7 Cuenta | Perfil |
 | Estados de pantalla | Vacía, cargando, con error, sin conexión |
 | Modo oscuro | Chats, Conversación y Perfil con el modo Oscuro aplicado |
 
