@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Tema de arranque. El color real lo pone Compose con PromotoresTheme:
+        esto solo evita el parpadeo blanco del sistema antes del primer frame.
+    -->
+    <style name="Theme.Promotores" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/alabastro</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

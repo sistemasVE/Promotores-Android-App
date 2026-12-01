@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    La V de ValeExpress. El trazo vive dentro del circulo seguro de 66dp que
+    exige el icono adaptativo, asi que ningun recorte del fabricante lo corta.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M38,38 L54,70 L70,38"
+        android:strokeColor="#FAF8F5"
+        android:strokeWidth="9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

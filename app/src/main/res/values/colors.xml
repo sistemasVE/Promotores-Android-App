@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Alabastro: el mismo surface que genera design/generar-paleta.mjs. -->
+    <color name="alabastro">#FAF8F5</color>
+    <color name="petroleo">#132A3A</color>
+</resources>

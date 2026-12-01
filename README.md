@@ -12,16 +12,45 @@ de solicitudes ni de buró, que eso es otro negocio.
 | Carpeta | Qué contiene |
 |---|---|
 | `DESIGN.md` | El sistema de diseño. Manda sobre cualquier decisión visual |
-| `design/` | Generador de la paleta, tokens y capturas de las 18 pantallas |
-| `app/` | Tema de Compose generado desde la paleta |
+| `design/` | Generador de la paleta, tokens y capturas de las 26 pantallas |
+| `app/` | La app: Compose, Material 3 Expressive, un solo módulo |
 
-Todavía no hay proyecto Gradle. Lo que existe de código es el tema:
-`Color.kt` y `Theme.kt`, generados, nunca compilados.
+## Compilar
+
+```bash
+./gradlew assembleDebug      # el APK de debug
+./gradlew testDebugUnitTest  # las pruebas del dominio
+./gradlew lintDebug          # el lint de Android
+```
+
+Necesita JDK 21 y la plataforma 37.2 del SDK de Android. El wrapper baja
+Gradle 9.9.3 solo.
+
+Las versiones de AGP, Kotlin y Compose están fijadas en
+`gradle/libs.versions.toml`, todas estables y comprobadas contra los
+metadatos de Maven. Ninguna alpha.
+
+## Cómo está ordenado el código
+
+```
+mx.valeexpress.promotores
+├── MainActivity.kt      la única Activity
+├── datos/               modelo de dominio y repositorio
+└── ui/
+    ├── theme/           color y tema, generados desde la paleta
+    ├── componentes/     avatar, chip de estado, pipeline, píldora
+    ├── navegacion/      destinos y rutas
+    └── pantallas/       una pantalla por archivo
+```
+
+El repositorio es una interfaz desde el primer día aunque solo haya una
+implementación en memoria: cuando llegue el backend, las pantallas no se
+enteran.
 
 ## El diseño vive en Figma
 
 [CRM Promotoria VE](https://www.figma.com/design/pvZLKGpGNRwKu18w8z9gqk/CRM-Promotoria-VE),
-página `ValeExpress Promotores`. Ahí están las 18 pantallas, los 55 tokens de
+página `ValeExpress Promotores`. Ahí están las 26 pantallas, los 55 tokens de
 color con sus modos claro y oscuro, las 17 medidas y los 48 iconos.
 
 Las capturas de `design/capturas/` son un espejo de ese archivo, no la fuente.
