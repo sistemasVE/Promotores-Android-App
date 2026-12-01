@@ -26,15 +26,14 @@ import { fileURLToPath } from "node:url";
 
 // ---------------------------------------------------------------- marca
 const MARCA = {
-  bosque: "#114232",  // Verde Bosque Profundo
-  lima: "#68D358",    // Verde Lima Vibrante
-  menta: "#D5EFE5",   // Verde Menta Claro
-  blanco: "#FFFFFF",  // Blanco Puro
-  pizarra: "#4A5568", // Gris Pizarra
+  alabastro: "#FAF8F5", // Blanco Alabastro
+  piedra: "#F0EDE8",    // Gris Piedra Cálido
+  petroleo: "#132A3A",  // Azul Petróleo Profundo
+  salvia: "#E3EFEA",    // Verde Salvia Apagado
+  terracota: "#E85D4A", // Terracota / Coral
+  ambar: "#F2A93B",     // Ámbar Dorado
+  esmeralda: "#1B9C6E", // Esmeralda Vivo
 };
-
-/** Color de aviso. Fuera de la gama verde a propósito: marca "te toca a ti". */
-const AVISO = "#B86E00";
 
 const PAQUETE = "mx.valeexpress.promotores";
 const AQUI = dirname(fileURLToPath(import.meta.url));
@@ -59,26 +58,33 @@ const ROLES = [
 
 // -------------------------------------------------------------- paletas
 const hct = (hex) => Hct.fromInt(argbFromHex(hex));
-const bosque = hct(MARCA.bosque);
-const lima = hct(MARCA.lima);
-const pizarra = hct(MARCA.pizarra);
+const petroleo = hct(MARCA.petroleo);
+const salvia = hct(MARCA.salvia);
+const esmeralda = hct(MARCA.esmeralda);
+const terracota = hct(MARCA.terracota);
+const ambar = hct(MARCA.ambar);
+const alabastro = hct(MARCA.alabastro);
 
 /**
- * El bosque es muy oscuro y poco saturado (tono 24, croma 21). Su paleta tonal
- * se construye con su matiz y una croma algo mayor, para que los tonos claros
- * no salgan lavados.
+ * Cada color de marca aporta su matiz; la croma se sube donde el color es
+ * demasiado apagado para sostener una escala tonal entera.
+ *
+ * Los neutros toman el matiz cálido del alabastro, que es lo que hace que el
+ * fondo se sienta papel y no pantalla.
  */
 const paletas = {
-  primary: TonalPalette.fromHueAndChroma(bosque.hue, Math.max(bosque.chroma, 36)),
-  secondary: TonalPalette.fromHueAndChroma(bosque.hue, 16),
-  tertiary: TonalPalette.fromHueAndChroma(lima.hue, Math.max(lima.chroma, 48)),
-  neutral: TonalPalette.fromHueAndChroma(bosque.hue, 5),
-  neutralVariant: TonalPalette.fromHueAndChroma(pizarra.hue, 10),
+  primary: TonalPalette.fromHueAndChroma(petroleo.hue, Math.max(petroleo.chroma, 24)),
+  secondary: TonalPalette.fromHueAndChroma(salvia.hue, 14),
+  tertiary: TonalPalette.fromHueAndChroma(esmeralda.hue, 32),
+  neutral: TonalPalette.fromHueAndChroma(alabastro.hue, 5),
+  neutralVariant: TonalPalette.fromHueAndChroma(alabastro.hue, 9),
+  error: TonalPalette.fromHueAndChroma(terracota.hue, Math.max(terracota.chroma, 56)),
+  ambar: TonalPalette.fromHueAndChroma(ambar.hue, Math.max(ambar.chroma, 56)),
 };
 
 const esquema = (oscuro, contraste) => {
   const s = new DynamicScheme({
-    sourceColorHct: bosque,
+    sourceColorHct: petroleo,
     variant: Variant.VIBRANT,
     contrastLevel: contraste,
     isDark: oscuro,
@@ -87,34 +93,42 @@ const esquema = (oscuro, contraste) => {
     tertiaryPalette: paletas.tertiary,
     neutralPalette: paletas.neutral,
     neutralVariantPalette: paletas.neutralVariant,
+    errorPalette: paletas.error,
   });
   return Object.fromEntries(ROLES.map(r => [r, hexFromArgb(MaterialDynamicColors[r].getArgb(s))]));
 };
 
+const tono = (pal, t) => hexFromArgb(paletas[pal].tone(t));
+
 // ------------------------------------------------- los colores de marca
 // Cada override pone un color de la paleta del cliente donde de verdad se ve.
 const fijaClaro = {
-  primary: MARCA.bosque,
-  onPrimary: MARCA.blanco,
-  primaryContainer: MARCA.menta,
-  onPrimaryContainer: MARCA.bosque,
-  secondaryContainer: MARCA.menta,
-  onSecondaryContainer: MARCA.bosque,
-  onSurfaceVariant: MARCA.pizarra,
-  surfaceContainerLowest: MARCA.blanco,
-  tertiary: hexFromArgb(paletas.tertiary.tone(35)),
-  tertiaryContainer: MARCA.lima,
-  onTertiaryContainer: MARCA.bosque,
+  primary: MARCA.petroleo,
+  onPrimary: MARCA.alabastro,
+  primaryContainer: MARCA.salvia,
+  onPrimaryContainer: MARCA.petroleo,
+  secondaryContainer: MARCA.piedra,
+  onSecondaryContainer: MARCA.petroleo,
+  surface: MARCA.alabastro,
+  background: MARCA.alabastro,
+  surfaceBright: MARCA.alabastro,
+  surfaceContainerLowest: "#ffffff",
+  surfaceContainerLow: "#f7f4f0",
+  surfaceContainer: MARCA.piedra,
+  tertiary: tono("tertiary", 38),
+  tertiaryContainer: tono("tertiary", 90),
+  onTertiaryContainer: tono("tertiary", 25),
+  error: tono("error", 42),
 };
 
 const fijaOscuro = {
-  primary: MARCA.lima,
-  onPrimary: MARCA.bosque,
-  primaryContainer: hexFromArgb(paletas.primary.tone(28)),
-  onPrimaryContainer: MARCA.menta,
-  inversePrimary: MARCA.bosque,
-  tertiaryContainer: hexFromArgb(paletas.tertiary.tone(30)),
-  onTertiaryContainer: MARCA.lima,
+  primary: tono("primary", 82),
+  onPrimary: MARCA.petroleo,
+  primaryContainer: tono("primary", 30),
+  onPrimaryContainer: MARCA.salvia,
+  inversePrimary: MARCA.petroleo,
+  tertiary: tono("tertiary", 72),
+  error: MARCA.terracota,
 };
 
 const paleta = {
@@ -125,19 +139,27 @@ const paleta = {
   darkHc: esquema(true, 1),
 };
 
-// Los estados del expediente. El de aviso no se armoniza con el verde: su
-// trabajo es destacar sobre él.
-const avisoHct = hct(AVISO);
-const avisoPal = TonalPalette.fromHueAndChroma(avisoHct.hue, Math.max(avisoHct.chroma, 60));
+// Los estados del expediente y los acentos.
+//
+// Los chips llevan contenedor claro y texto oscuro, que es lo único que
+// sostiene 4.5:1 con texto de 12sp. Los colores vivos de la marca viven en
+// los acentos, donde se usan en superficies grandes o en trazos, y ahí basta
+// con 3:1.
 paleta.estados = {
   accion: {
-    light: { colorContainer: hexFromArgb(avisoPal.tone(90)), onColorContainer: hexFromArgb(avisoPal.tone(25)) },
-    dark: { colorContainer: hexFromArgb(avisoPal.tone(30)), onColorContainer: hexFromArgb(avisoPal.tone(90)) },
+    light: { colorContainer: tono("ambar", 90), onColorContainer: tono("ambar", 28) },
+    dark: { colorContainer: tono("ambar", 30), onColorContainer: tono("ambar", 90) },
   },
   completo: {
-    light: { colorContainer: MARCA.lima, onColorContainer: MARCA.bosque },
-    dark: { colorContainer: hexFromArgb(paletas.tertiary.tone(30)), onColorContainer: MARCA.lima },
+    light: { colorContainer: tono("tertiary", 90), onColorContainer: tono("tertiary", 25) },
+    dark: { colorContainer: tono("tertiary", 30), onColorContainer: tono("tertiary", 90) },
   },
+};
+
+paleta.acentos = {
+  esmeralda: { light: MARCA.esmeralda, dark: tono("tertiary", 72) },
+  ambar: { light: MARCA.ambar, dark: tono("ambar", 72) },
+  terracota: { light: MARCA.terracota, dark: tono("error", 72) },
 };
 
 // ------------------------------------------------------------ contraste
@@ -146,27 +168,43 @@ const lineal = c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const luz = h => { const [r, g, b] = canal(h).map(lineal); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const razon = (a, b) => { const [x, y] = [luz(a), luz(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
+/**
+ * Cada par con el minimo que le toca: 4.5 para texto, 3 para bordes y para
+ * cualquier cosa que solo tiene que distinguirse de su fondo.
+ */
 const PARES = [
-  ["onPrimary", "primary"], ["onPrimaryContainer", "primaryContainer"],
-  ["onSecondaryContainer", "secondaryContainer"], ["onTertiaryContainer", "tertiaryContainer"],
-  ["onSurface", "surface"], ["onSurfaceVariant", "surface"],
-  ["onSurfaceVariant", "surfaceContainerHigh"], ["onSurface", "surfaceContainer"],
-  ["onErrorContainer", "errorContainer"], ["outline", "surface"],
-  ["primary", "surface"], ["onBackground", "background"],
-  ["primary", "surfaceContainer"], ["onSurfaceVariant", "surfaceContainerLow"],
+  ["onPrimary", "primary", 4.5], ["onPrimaryContainer", "primaryContainer", 4.5],
+  ["onSecondaryContainer", "secondaryContainer", 4.5], ["onTertiaryContainer", "tertiaryContainer", 4.5],
+  ["onSurface", "surface", 4.5], ["onSurfaceVariant", "surface", 4.5],
+  ["onSurfaceVariant", "surfaceContainerHigh", 4.5], ["onSurface", "surfaceContainer", 4.5],
+  ["onErrorContainer", "errorContainer", 4.5], ["outline", "surface", 3],
+  ["primary", "surface", 4.5], ["onBackground", "background", 4.5],
+  ["primary", "surfaceContainer", 4.5], ["onSurfaceVariant", "surfaceContainerLow", 4.5],
+  ["outlineVariant", "surface", 1.5],
 ];
 
 const revision = [];
 for (const modo of ["light", "dark"]) {
-  for (const [fg, bg] of PARES) {
-    revision.push({ modo, par: `${fg}/${bg}`, razon: +razon(paleta[modo][fg], paleta[modo][bg]).toFixed(2) });
+  for (const [fg, bg, minimo] of PARES) {
+    revision.push({ modo, par: `${fg}/${bg}`, razon: +razon(paleta[modo][fg], paleta[modo][bg]).toFixed(2), minimo });
   }
   for (const nombre of Object.keys(paleta.estados)) {
     const e = paleta.estados[nombre][modo];
-    revision.push({ modo, par: `${nombre} on/container`, razon: +razon(e.onColorContainer, e.colorContainer).toFixed(2) });
+    revision.push({ modo, par: `${nombre} on/container`, razon: +razon(e.onColorContainer, e.colorContainer).toFixed(2), minimo: 4.5 });
+  }
+  // Los acentos se miden en su uso real. El ambar es fondo, nunca trazo: se
+  // comprueba contra el texto que lleva encima.
+  for (const [nombre, v] of Object.entries(paleta.acentos)) {
+    const sobreFondo = nombre === "ambar";
+    revision.push({
+      modo,
+      par: sobreFondo ? `texto sobre acento ${nombre}` : `acento ${nombre}/surface`,
+      razon: +razon(sobreFondo ? MARCA.petroleo : v[modo], sobreFondo ? v[modo] : paleta[modo].surface).toFixed(2),
+      minimo: sobreFondo ? 4.5 : 3,
+    });
   }
 }
-const bajos = revision.filter(r => r.razon < 4.5);
+const bajos = revision.filter(r => r.razon < r.minimo);
 
 // ------------------------------------------------------------ escritura
 mkdirSync(DIR_TEMA, { recursive: true });
@@ -184,8 +222,7 @@ import androidx.compose.ui.graphics.Color
  * Generado por design/generar-paleta.mjs desde los colores de marca.
  * No lo edites a mano: vuelve a ejecutar el script.
  *
- * Verde Bosque Profundo ${MARCA.bosque} - Verde Lima Vibrante ${MARCA.lima}
- * Verde Menta Claro ${MARCA.menta} - Blanco Puro ${MARCA.blanco} - Gris Pizarra ${MARCA.pizarra}
+${Object.entries(MARCA).map(([n, h]) => ` * ${n.padEnd(10)} ${h}`).join("\n")}
  */
 
 // ----- Claro -----
@@ -205,6 +242,11 @@ internal val CompletoClaro = ${estado("completo", "light", "colorContainer")}
 internal val OnCompletoClaro = ${estado("completo", "light", "onColorContainer")}
 internal val CompletoOscuro = ${estado("completo", "dark", "colorContainer")}
 internal val OnCompletoOscuro = ${estado("completo", "dark", "onColorContainer")}
+
+// ----- Acentos -----
+// Los colores vivos de la marca. Para trazos, iconos y superficies grandes:
+// no sostienen 4.5:1 con texto pequeno encima.
+${Object.entries(paleta.acentos).map(([n, v]) => `internal val ${mayus(n)}Claro = ${color(v.light)}\ninternal val ${mayus(n)}Oscuro = ${color(v.dark)}`).join("\n")}
 `);
 
 writeFileSync(resolve(AQUI, "palette.json"), JSON.stringify(paleta, null, 2));
@@ -219,10 +261,13 @@ writeFileSync(resolve(AQUI, "tokens.json"), JSON.stringify({
     },
     estado: {
       modos: ["Claro", "Oscuro"],
-      variables: Object.fromEntries(Object.keys(paleta.estados).flatMap(n => [
-        [`${n}/container`, { Claro: paleta.estados[n].light.colorContainer, Oscuro: paleta.estados[n].dark.colorContainer }],
-        [`${n}/on-container`, { Claro: paleta.estados[n].light.onColorContainer, Oscuro: paleta.estados[n].dark.onColorContainer }],
-      ])),
+      variables: {
+        ...Object.fromEntries(Object.keys(paleta.estados).flatMap(n => [
+          [`${n}/container`, { Claro: paleta.estados[n].light.colorContainer, Oscuro: paleta.estados[n].dark.colorContainer }],
+          [`${n}/on-container`, { Claro: paleta.estados[n].light.onColorContainer, Oscuro: paleta.estados[n].dark.onColorContainer }],
+        ])),
+        ...Object.fromEntries(Object.entries(paleta.acentos).map(([n, v]) => [`acento/${n}`, { Claro: v.light, Oscuro: v.dark }])),
+      },
     },
     forma: {
       modos: ["Unico"],
@@ -236,7 +281,7 @@ writeFileSync(resolve(AQUI, "tokens.json"), JSON.stringify({
   contraste: { pares: revision.length, bajo_aa: bajos },
 }, null, 2));
 
-console.log(`marca: ${Object.values(MARCA).join(" ")}`);
-console.log(`paleta: ${ROLES.length} roles x 4 esquemas`);
-console.log(`contraste: ${revision.length} pares revisados, ${bajos.length} por debajo de 4.5`);
-for (const b of bajos) console.log(`  ${b.modo} ${b.par} = ${b.razon}`);
+console.log(`marca: ${Object.entries(MARCA).map(([n, h]) => n + " " + h).join(", ")}`);
+console.log(`paleta: ${ROLES.length} roles x 4 esquemas, ${Object.keys(paleta.acentos).length} acentos`);
+console.log(`contraste: ${revision.length} pares revisados, ${bajos.length} por debajo del minimo`);
+for (const b of bajos) console.log(`  ${b.modo} ${b.par} = ${b.razon} (minimo ${b.minimo})`);

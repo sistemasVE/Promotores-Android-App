@@ -51,46 +51,53 @@ pantalla es "¿qué me toca hacer ahora?"**, no "¿qué información hay?".
 
 ### 3.1 Color
 
-**La paleta de marca.** Cinco colores, y todo lo demás sale de ellos.
+**La paleta de marca.** Siete colores, y todo lo demás sale de ellos.
 
-| Nombre | HEX | Dónde vive en Material |
+| Nombre | HEX | Dónde vive |
 |---|---|---|
-| Verde Bosque Profundo | `#114232` | `primary` en claro, texto sobre los contenedores verdes, botón flotante |
-| Verde Lima Vibrante | `#68D358` | `tertiaryContainer`, el chip de expediente cerrado, y `primary` en oscuro |
-| Verde Menta Claro | `#D5EFE5` | `primaryContainer` y `secondaryContainer`: avatares, botones tonales, burbuja saliente |
-| Blanco Puro | `#FFFFFF` | `onPrimary` y `surfaceContainerLowest` |
-| Gris Pizarra | `#4A5568` | `onSurfaceVariant`: el texto de apoyo de toda la app |
+| Blanco Alabastro | `#FAF8F5` | `surface`: el fondo de toda la app, cálido en vez de blanco clínico |
+| Gris Piedra Cálido | `#F0EDE8` | `surfaceContainer`: tarjetas y barra de navegación |
+| Azul Petróleo Profundo | `#132A3A` | `primary`: botón flotante, enviar, contadores, y el texto sobre los verdes |
+| Verde Salvia Apagado | `#E3EFEA` | `primaryContainer`: avatares, botones tonales, burbuja saliente, filtro activo |
+| Terracota / Coral | `#E85D4A` | El ícono de error, y `error` en modo oscuro |
+| Ámbar Dorado | `#F2A93B` | El estado "me toca a mí" y la franja de sin conexión |
+| Esmeralda Vivo | `#1B9C6E` | El avance del expediente y lo que ya cerró a favor |
 
-**Generación.** `material-color-utilities` construye las paletas tonales de
-cada color y de ahí salen los 48 roles que Material necesita, para claro y
-oscuro. Después, cada color de marca se coloca tal cual en el rol donde se ve.
-Las superficies llevan un matiz verde de croma 5, suficiente para que el blanco
-no se sienta ajeno al resto.
+**Generación.** `material-color-utilities` construye una paleta tonal por cada
+color y de ahí salen los 48 roles que Material necesita, para claro y oscuro.
+Después, cada color de marca se coloca tal cual en el rol donde se ve. Los
+neutros toman el matiz cálido del alabastro, que es lo que hace que el fondo se
+sienta papel y no pantalla.
 
 Valores derivados que conviene conocer:
 
 | Rol | Claro | Oscuro |
 |---|---|---|
-| primary | `#114232` | `#68d358` |
-| onPrimary | `#ffffff` | `#114232` |
-| primaryContainer | `#d5efe5` | `#004c38` |
-| surface | `#f6faf6` | `#101412` |
-| onSurface | `#181d1a` | `#dfe4df` |
-| surfaceContainer | `#ebefea` | `#1c211e` |
-| outline | `#727782` | `#8c919c` |
-| error | `#ba1a1a` | `#ffb4ab` |
+| primary | `#132a3a` | `#b1d0ea` |
+| onPrimary | `#faf8f5` | `#132a3a` |
+| primaryContainer | `#e3efea` | `#2c4a60` |
+| surface | `#faf8f5` | `#111410` |
+| onSurface | `#191d18` | `#e1e3dc` |
+| surfaceContainer | `#f0ede8` | `#1d211c` |
+| outline | `#71796f` | `#8a9388` |
+| error | `#b33728` | `#e85d4a` |
 
 Los 48 roles de ambos modos están en `design/palette.json` y compilados en
 `ui/theme/Color.kt`.
+
+**Los tres acentos.** `acento/esmeralda`, `acento/ambar` y `acento/terracota`
+guardan los colores vivos sin diluir. Se usan en trazos, íconos y superficies
+grandes, nunca debajo de texto pequeño: a ese tamaño ninguno sostiene 4.5:1.
+Cuando un estado necesita llevar texto, usa su contenedor claro.
 
 **Sin color dinámico.** Material You tomaría el color del fondo de pantalla del
 promotor. Se descarta por dos razones: la app deja de reconocerse entre las
 veinte que trae abiertas, y los colores de estado dejarían de significar lo
 mismo en dos teléfonos distintos.
 
-**Contraste.** Se revisaron los 32 pares que la app usa de verdad. Todos pasan
-AA (4.5:1) salvo `outline` sobre `surface`, que da 4.26:1 y solo se usa en
-bordes de 1dp, donde el mínimo aplicable es 3:1.
+**Contraste.** El generador revisa 40 pares en cada ejecución, cada uno contra
+el umbral que le toca: 4.5:1 para texto, 3:1 para bordes y para los acentos que
+solo tienen que distinguirse de su fondo. Hoy pasan los 40.
 
 #### Los estados del expediente
 
@@ -101,15 +108,14 @@ número dice en qué paso va.**
 
 | Situación | Color | Ejemplo de etapa |
 |---|---|---|
-| Espera algo del promotor | `LocalEstadoColors.accion` (ámbar `#ffdcbd`) | Nuevo, Revisando expediente |
-| Espera a un tercero | `secondaryContainer` (menta) | Consultando CC |
-| Cerró a favor | `LocalEstadoColors.completo` (lima `#68d358`) | Resultado expediente aprobado |
+| Espera algo del promotor | `LocalEstadoColors.accion` (ámbar `#ffddb5`) | Nuevo, Revisando expediente |
+| Espera a un tercero | `secondaryContainer` (piedra) | Consultando CC |
+| Cerró a favor | `LocalEstadoColors.completo` (esmeralda `#b2f0cf`) | Resultado expediente aprobado |
 | Cerrado sin avance | `surfaceContainerHighest` con texto `onSurfaceVariant` | Sin prospecto |
 
 Cuatro colores en vez de seis, y el ámbar deja de ser decorativo: significa "te
-toca a ti". Es el único que vive fuera de la gama verde, y ese es su trabajo:
-destacar sobre ella. El avance (3 de 5) se comunica con el indicador de
-progreso y el número del paso.
+toca a ti". El avance (3 de 5) se comunica con el indicador de progreso y el
+número del paso.
 
 ### 3.2 Tipografía
 
@@ -349,7 +355,7 @@ dividida en cuatro secciones. Las capturas están en `design/capturas/`.
 | Estados | Lista vacía, carga con esqueletos, error y sin conexión |
 | Modo oscuro | Chats, Conversación y Ficha con el modo Oscuro de las variables aplicado |
 
-Todo el color sale de la colección `ValeExpress` (52 variables, modos Claro y
+Todo el color sale de la colección `ValeExpress` (55 variables, modos Claro y
 Oscuro). Las medidas viven en la colección `Medida`. Cambiar un token en Figma
 cambia las cinco secciones a la vez, y el mismo cambio en
 `design/generar-paleta.mjs` lo lleva al código.
@@ -358,7 +364,7 @@ cambia las cinco secciones a la vez, y el mismo cambio en
 
 | Cambio | Por qué |
 |---|---|
-| Paleta de marca verde aplicada sobre el sistema | Los 52 tokens cambiaron de valor y las 14 pantallas se recolorearon solas |
+| Paleta de marca aplicada sobre el sistema | Los 55 tokens cambiaron de valor y las 14 pantallas se recolorearon solas |
 | Navegación inferior a barra corta de 64dp | Recupera 16dp de alto y el indicador responde al toque |
 | El chip de etapa sale de la fila salvo que haya acción pendiente | La lista deja de ser un semáforo de seis colores |
 | Seis colores de etapa pasan a cuatro de estado | El color dice de quién depende la siguiente acción |
@@ -393,9 +399,10 @@ npm install            # instala la dependencia y le aplica el arreglo de import
 node generar-paleta.mjs
 ```
 
-Los cinco colores de marca y el de aviso están en las primeras líneas de
+Los siete colores de marca están en las primeras líneas de
 `design/generar-paleta.mjs`. Cambiar uno y volver a ejecutar actualiza los tres
-archivos a la vez.
+archivos a la vez, y el script vuelve a revisar los 40 pares de contraste antes
+de escribir nada.
 
 `design/tokens.json` es lo que se importa a Figma como variables.
 `ui/theme/Color.kt` es lo que consume la app. Los dos salen de la misma
