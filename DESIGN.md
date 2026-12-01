@@ -314,16 +314,18 @@ una franja persistente en la parte superior mientras no haya red.
 
 La primera vez, el promotor ve tres pantallas en este orden:
 
-1. **Bienvenida.** Una sola acción: vincular el WhatsApp. Enseña el producto
-   con sus propios componentes, no con una ilustración: la fila de chat real,
-   su chip de acción y el avance del expediente. Tres frases dicen qué gana.
+1. **Bienvenida.** Es la pantalla de Chats sin un solo contacto. El promotor
+   reconoce dónde está desde el primer segundo, y lo único que puede hacer es
+   conectar su número. La barra de búsqueda se queda, apagada: sitúa, pero no
+   ofrece una acción que no lleva a ningún lado.
 2. **Vincular WhatsApp.** El número, el código de ocho dígitos con su vigencia
    y los cuatro pasos dentro de WhatsApp.
 3. **WhatsApp vinculado.** Confirma, muestra el número conectado y lleva a los
    chats.
 
-Sin registro, sin contraseña, sin tour de cinco pantallas. El promotor ya tiene
-cuenta en la empresa y lo único que la app necesita de él es el teléfono.
+Sin registro, sin contraseña, sin tour de cinco pantallas, sin pantalla de
+marca. El promotor ya tiene cuenta en la empresa y lo único que la app necesita
+de él es el teléfono.
 
 ### Chats
 
