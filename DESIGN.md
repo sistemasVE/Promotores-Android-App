@@ -51,29 +51,36 @@ pantalla es "¿qué me toca hacer ahora?"**, no "¿qué información hay?".
 
 ### 3.1 Color
 
-**Semilla:** `#3b5ba9`, el azul que ya traía el diseño. Se conserva como
-identidad y se genera con él la paleta completa.
+**La paleta de marca.** Cinco colores, y todo lo demás sale de ellos.
 
-**Generación:** `material-color-utilities`, esquema Vibrant, contraste 0, para
-claro y oscuro. El resultado sube la energía del azul sin mover el matiz: el
-primario pasa de `#3b5ba9` a `#0055d3` y el contenedor claro queda en `#dae2ff`,
-casi idéntico al `#dce1ff` anterior. Las burbujas y los chips se ven como antes;
-los botones y el FAB pesan más.
+| Nombre | HEX | Dónde vive en Material |
+|---|---|---|
+| Verde Bosque Profundo | `#114232` | `primary` en claro, texto sobre los contenedores verdes, botón flotante |
+| Verde Lima Vibrante | `#68D358` | `tertiaryContainer`, el chip de expediente cerrado, y `primary` en oscuro |
+| Verde Menta Claro | `#D5EFE5` | `primaryContainer` y `secondaryContainer`: avatares, botones tonales, burbuja saliente |
+| Blanco Puro | `#FFFFFF` | `onPrimary` y `surfaceContainerLowest` |
+| Gris Pizarra | `#4A5568` | `onSurfaceVariant`: el texto de apoyo de toda la app |
 
-Valores clave:
+**Generación.** `material-color-utilities` construye las paletas tonales de
+cada color y de ahí salen los 48 roles que Material necesita, para claro y
+oscuro. Después, cada color de marca se coloca tal cual en el rol donde se ve.
+Las superficies llevan un matiz verde de croma 5, suficiente para que el blanco
+no se sienta ajeno al resto.
+
+Valores derivados que conviene conocer:
 
 | Rol | Claro | Oscuro |
 |---|---|---|
-| primary | `#0055d3` | `#b2c5ff` |
-| onPrimary | `#ffffff` | `#002b73` |
-| primaryContainer | `#dae2ff` | `#0040a2` |
-| surface | `#faf8ff` | `#10131c` |
-| onSurface | `#181b25` | `#e0e2ef` |
-| surfaceContainer | `#ecedfb` | `#1c1f29` |
-| outline | `#737685` | `#8d909f` |
+| primary | `#114232` | `#68d358` |
+| onPrimary | `#ffffff` | `#114232` |
+| primaryContainer | `#d5efe5` | `#004c38` |
+| surface | `#f6faf6` | `#101412` |
+| onSurface | `#181d1a` | `#dfe4df` |
+| surfaceContainer | `#ebefea` | `#1c211e` |
+| outline | `#727782` | `#8c919c` |
 | error | `#ba1a1a` | `#ffb4ab` |
 
-Los 48 roles de ambos modos están en `design/palette.json` y ya compilados en
+Los 48 roles de ambos modos están en `design/palette.json` y compilados en
 `ui/theme/Color.kt`.
 
 **Sin color dinámico.** Material You tomaría el color del fondo de pantalla del
@@ -81,8 +88,8 @@ promotor. Se descarta por dos razones: la app deja de reconocerse entre las
 veinte que trae abiertas, y los colores de estado dejarían de significar lo
 mismo en dos teléfonos distintos.
 
-**Contraste.** Se revisaron los 28 pares que la app usa de verdad. Todos pasan
-AA (4.5:1) salvo `outline` sobre `surface`, que da 4.28:1 y solo se usa en
+**Contraste.** Se revisaron los 32 pares que la app usa de verdad. Todos pasan
+AA (4.5:1) salvo `outline` sobre `surface`, que da 4.26:1 y solo se usa en
 bordes de 1dp, donde el mínimo aplicable es 3:1.
 
 #### Los estados del expediente
@@ -94,14 +101,15 @@ número dice en qué paso va.**
 
 | Situación | Color | Ejemplo de etapa |
 |---|---|---|
-| Espera algo del promotor | `LocalEstadoColors.accion` (ámbar `#ffdcc0`) | Nuevo, Revisando expediente |
-| Espera a un tercero | `secondaryContainer` | Consultando CC |
-| Cerró a favor | `LocalEstadoColors.completo` (verde `#8af8c2`) | Resultado expediente aprobado |
+| Espera algo del promotor | `LocalEstadoColors.accion` (ámbar `#ffdcbd`) | Nuevo, Revisando expediente |
+| Espera a un tercero | `secondaryContainer` (menta) | Consultando CC |
+| Cerró a favor | `LocalEstadoColors.completo` (lima `#68d358`) | Resultado expediente aprobado |
 | Cerrado sin avance | `surfaceContainerHighest` con texto `onSurfaceVariant` | Sin prospecto |
 
 Cuatro colores en vez de seis, y el ámbar deja de ser decorativo: significa "te
-toca a ti". El avance (3 de 5) se comunica con el indicador de progreso y el
-número del paso.
+toca a ti". Es el único que vive fuera de la gama verde, y ese es su trabajo:
+destacar sobre ella. El avance (3 de 5) se comunica con el indicador de
+progreso y el número del paso.
 
 ### 3.2 Tipografía
 
@@ -350,7 +358,7 @@ cambia las cinco secciones a la vez, y el mismo cambio en
 
 | Cambio | Por qué |
 |---|---|
-| Paleta regenerada desde la misma semilla | Sube el contraste al sol y completa los 48 roles, incluido el modo oscuro |
+| Paleta de marca verde aplicada sobre el sistema | Los 52 tokens cambiaron de valor y las 14 pantallas se recolorearon solas |
 | Navegación inferior a barra corta de 64dp | Recupera 16dp de alto y el indicador responde al toque |
 | El chip de etapa sale de la fila salvo que haya acción pendiente | La lista deja de ser un semáforo de seis colores |
 | Seis colores de etapa pasan a cuatro de estado | El color dice de quién depende la siguiente acción |
@@ -376,8 +384,8 @@ cambia las cinco secciones a la vez, y el mismo cambio en
 
 ## 9. Cómo se regeneran los tokens
 
-La paleta sale de un script, no de una decisión manual. Para cambiar la semilla
-o el esquema:
+La paleta sale de un script, no de una decisión manual. Para cambiar un color de
+marca:
 
 ```bash
 cd design
@@ -385,7 +393,7 @@ npm install            # instala la dependencia y le aplica el arreglo de import
 node generar-paleta.mjs
 ```
 
-El color semilla y los dos colores de estado están en las primeras líneas de
+Los cinco colores de marca y el de aviso están en las primeras líneas de
 `design/generar-paleta.mjs`. Cambiar uno y volver a ejecutar actualiza los tres
 archivos a la vez.
 
