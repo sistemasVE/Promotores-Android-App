@@ -310,6 +310,21 @@ una franja persistente en la parte superior mientras no haya red.
 
 ## 6. Reglas por pantalla
 
+### Entrada a la app
+
+La primera vez, el promotor ve tres pantallas en este orden:
+
+1. **Bienvenida.** Una sola acción: vincular el WhatsApp. Enseña el producto
+   con sus propios componentes, no con una ilustración: la fila de chat real,
+   su chip de acción y el avance del expediente. Tres frases dicen qué gana.
+2. **Vincular WhatsApp.** El número, el código de ocho dígitos con su vigencia
+   y los cuatro pasos dentro de WhatsApp.
+3. **WhatsApp vinculado.** Confirma, muestra el número conectado y lleva a los
+   chats.
+
+Sin registro, sin contraseña, sin tour de cinco pantallas. El promotor ya tiene
+cuenta en la empresa y lo único que la app necesita de él es el teléfono.
+
 ### Chats
 
 La pantalla de trabajo. Encima de todo, la búsqueda. Después los filtros, y la
@@ -361,15 +376,45 @@ dividida en cuatro secciones. Las capturas están en `design/capturas/`.
 | Sección | Contenido |
 |---|---|
 | Iconos | 48 componentes de Material Symbols Rounded, color ligado a variable |
-| Componentes | Barra de estado, barra de gesto, avatar (40/48/72), chip de estado (4), chip de filtro, píldora de navegación flotante, burbuja (3), fila de chat (4 variantes), botón flotante, progreso ondulado |
-| Pantallas | 01 Chats, 02 Conversación, 03 Ficha del prospecto, 04 Prospectos, 05 Visitas, 06 Perfil, 07 Vincular WhatsApp |
+| Componentes | Barra de estado, barra de gesto, avatar (40/48/72), chip de estado (4), chip de filtro, píldora de navegación (4 destinos), burbuja (3), fila de chat (4), botón flotante, progreso ondulado |
+| Pantallas | 00 Bienvenida, 01 Chats, 02 Conversación, 03 Ficha del prospecto, 04 Prospectos, 05 Visitas, 06 Perfil, 07 Vincular WhatsApp, 08 WhatsApp vinculado |
 | Estados | Lista vacía, carga con esqueletos, error y sin conexión |
 | Modo oscuro | Chats, Conversación y Ficha con el modo Oscuro de las variables aplicado |
 
 Todo el color sale de la colección `ValeExpress` (55 variables, modos Claro y
-Oscuro). Las medidas viven en la colección `Medida`. Cambiar un token en Figma
-cambia las cinco secciones a la vez, y el mismo cambio en
+Oscuro) y toda medida de la colección `Medida` (17 variables). Cambiar un token
+en Figma cambia las cinco secciones a la vez, y el mismo cambio en
 `design/generar-paleta.mjs` lo lleva al código.
+
+### Cómo está construida la librería
+
+Lo que hace que el archivo sirva para implementar y no solo para mirar:
+
+- **Cada variable lleva su sintaxis de código.** El panel de Figma muestra
+  `MaterialTheme.colorScheme.primary` o `ShapeDefaults.Large` junto al token, y
+  `var(--color-primary)` para web. Lo que promete existe en `ui/theme/`.
+- **Cero valores literales.** Color, radio, separación y relleno salen de un
+  token en los 16 marcos de pantalla y en los componentes. Lo circular usa
+  `radio/full`, no un número a medida.
+- **Los componentes exponen propiedades.** El texto de avatar, chip, chip de
+  filtro, burbuja y fila de chat se edita desde el panel, sin bucear en capas.
+- **Cada componente lleva descripción** con su propósito y cuándo usarlo.
+- **Las pantallas usan instancias**, no copias sueltas. Cambiar el componente
+  cambia las nueve pantallas que lo llevan.
+
+Dos límites conocidos: el icono del botón flotante no es intercambiable desde
+el panel porque la API rechaza la clave del componente local, y la escala
+tipográfica vive como estilos de texto en vez de variables, que es lo que
+Figma soporta hoy.
+
+### Por qué no se usa el Material 3 Design Kit
+
+El archivo tiene suscrito el kit de la comunidad. No se usa porque sus
+componentes traen sus propias variables y su propia tipografía: mezclarlos
+obligaría a desvincular y revincular cada token, y los tres componentes que más
+se repiten aquí (fila de chat, burbuja, píldora de navegación) no existen en el
+kit. Los componentes propios siguen la especificación de M3 y están atados a
+los tokens del proyecto.
 
 ### Lo que cambió respecto al diseño anterior
 

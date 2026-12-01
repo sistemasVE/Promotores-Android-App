@@ -1,0 +1,56 @@
+{
+  "archivo": {
+    "id": "0:1",
+    "pagina": "ValeExpress Promotores"
+  },
+  "colecciones": {
+    "Medida": "VariableCollectionId:12:463",
+    "ValeExpress": "VariableCollectionId:12:410"
+  },
+  "componentes": {
+    "Avatar": "15:25",
+    "Burbuja": "17:37",
+    "Chip de estado": "15:38",
+    "FAB": "18:16",
+    "Fila de chat": "18:70",
+    "Filter chip": "17:21",
+    "Gesture bar": "15:15",
+    "Navbar flotante": "38:613",
+    "Progreso ondulado": "18:21",
+    "Status bar": "15:12"
+  },
+  "conteos": {
+    "estilosTexto": 19,
+    "iconos": 48,
+    "variables": 72
+  },
+  "pantallas": {
+    "00 Bienvenida": "33:520",
+    "01 Chats": "19:20",
+    "01 Chats (oscuro)": "24:526",
+    "02 Conversacion": "19:153",
+    "02 Conversacion (oscuro)": "24:567",
+    "03 Ficha del prospecto": "21:423",
+    "03 Ficha del prospecto (oscuro)": "24:621",
+    "04 Prospectos": "21:526",
+    "05 Visitas": "21:156",
+    "06 Perfil": "21:276",
+    "07 Vincular WhatsApp": "21:350",
+    "08 WhatsApp vinculado": "33:574",
+    "E1 Prospectos vacio": "24:270",
+    "E2 Prospectos cargando": "24:318",
+    "E3 Prospectos con error": "24:393",
+    "E4 Chats sin conexion": "24:441"
+  },
+  "secciones": {
+    "Componentes": "15:2",
+    "Estados": "24:269",
+    "Iconos": "13:2",
+    "Modo oscuro": "24:525",
+    "Pantallas": "18:71"
+  },
+  "fileKey": "pvZLKGpGNRwKu18w8z9gqk",
+  "url": "https://www.figma.com/design/pvZLKGpGNRwKu18w8z9gqk/CRM-Promotoria-VE",
+  "actualizado": "2026-12-01",
+  "nota": "Identificadores del archivo de Figma. Sirven para volver a tocar un nodo sin adivinar su id. Se regenera con design/generar-paleta.mjs no; se regenera leyendo el archivo."
+}

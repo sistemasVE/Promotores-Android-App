@@ -35,6 +35,7 @@ fun PromotoresTheme(
     ) {
         CompositionLocalProvider(
             LocalEstadoColors provides if (oscuro) EstadoOscuro else EstadoClaro,
+            LocalAcentos provides if (oscuro) AcentosOscuro else AcentosClaro,
             content = content,
         )
     }
@@ -73,6 +74,33 @@ internal val EstadoOscuro = EstadoColors(
 )
 
 val LocalEstadoColors = staticCompositionLocalOf { EstadoClaro }
+
+/**
+ * Los colores vivos de la marca, sin diluir.
+ *
+ * Para trazos, iconos y superficies grandes. Debajo de texto pequeño ninguno
+ * llega a 4.5:1, así que ahí se usa el contenedor claro del estado.
+ */
+@Immutable
+data class AcentoColors(
+    val esmeralda: Color,
+    val ambar: Color,
+    val terracota: Color,
+)
+
+internal val AcentosClaro = AcentoColors(
+    esmeralda = EsmeraldaClaro,
+    ambar = AmbarClaro,
+    terracota = TerracotaClaro,
+)
+
+internal val AcentosOscuro = AcentoColors(
+    esmeralda = EsmeraldaOscuro,
+    ambar = AmbarOscuro,
+    terracota = TerracotaOscuro,
+)
+
+val LocalAcentos = staticCompositionLocalOf { AcentosClaro }
 
 internal val EsquemaClaro: ColorScheme = lightColorScheme(
     primary = PrimaryClaro,
