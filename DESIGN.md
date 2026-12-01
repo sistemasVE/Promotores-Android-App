@@ -318,29 +318,46 @@ lista ocupa el resto.
 - El código se muestra en bloques grandes, legibles a un brazo de distancia.
 - La vigencia se ve siempre; al expirar, el botón cambia a "Pedir otro código".
 
-### Las tres que faltan
+### Las tres que faltaban
 
-| Pantalla | Qué responde | Contenido mínimo |
+| Pantalla | Qué responde | Contenido |
 |---|---|---|
-| Prospectos | ¿A quién le toca seguimiento hoy? | Lista ordenada por quién espera al promotor, filtros por etapa |
-| Visitas | ¿Dónde tengo que estar y cuándo? | Agenda por día, dirección, acceso a mapa y a la conversación |
-| Perfil | ¿Cómo voy y cómo configuro esto? | Cuenta, estado de vinculación de WhatsApp, cifras del mes, cerrar sesión |
+| Prospectos | ¿A quién le toca seguimiento hoy? | Tarjetas ordenadas por quién espera al promotor, con el paso del expediente y acceso al chat |
+| Visitas | ¿Dónde tengo que estar y cuándo? | Agenda por día con hora, dirección, estado de confirmación, mapa y chat |
+| Perfil | ¿Cómo voy y cómo configuro esto? | Cifras del mes, estado de vinculación de WhatsApp, notificaciones y cerrar sesión |
 
 ---
 
-## 7. Qué cambia respecto al Figma de hoy
+## 7. Qué hay en el archivo de Figma
 
-| Pantalla | Cambio | Por qué |
-|---|---|---|
-| Todas | Paleta regenerada desde la misma semilla | Sube el contraste al sol y completa los 48 roles, incluido el modo oscuro |
-| Todas | Navegación inferior a `ShortNavigationBar` | Recupera 20dp de alto y la forma del indicador responde al toque |
-| Chats | El chip de etapa sale de la fila salvo que haya acción pendiente | La lista deja de ser un semáforo de seis colores |
-| Chats | Filtros con corte visible a la derecha | Hoy se desbordan 20dp sin señal de que hay más |
-| Chats | El FAB abre menú de dos acciones | Crear prospecto hoy no tiene entrada |
-| Conversación | La franja CRM se compacta a una fila con avance | Devuelve altura a los mensajes |
-| Ficha | El paso actual se destaca con tipografía, no solo con color | Regla 5 |
-| Todas | Estados vacío, carga, error y sin conexión | Hoy no existen |
-| Todas | Modo oscuro renderizado | Los tokens ya tenían dos modos y ninguna pantalla lo usaba |
+El archivo se rehízo entero con este sistema. Página `ValeExpress Promotores`,
+dividida en cuatro secciones. Las capturas están en `design/capturas/`.
+
+| Sección | Contenido |
+|---|---|
+| Iconos | 48 componentes de Material Symbols Rounded, color ligado a variable |
+| Componentes | Barra de estado, barra de gesto, avatar (40/48/72), chip de estado (4), chip de filtro, item y barra de navegación corta, burbuja (3), fila de chat (4 variantes), botón flotante, progreso ondulado |
+| Pantallas | 01 Chats, 02 Conversación, 03 Ficha del prospecto, 04 Prospectos, 05 Visitas, 06 Perfil, 07 Vincular WhatsApp |
+| Estados | Lista vacía, carga con esqueletos, error y sin conexión |
+| Modo oscuro | Chats, Conversación y Ficha con el modo Oscuro de las variables aplicado |
+
+Todo el color sale de la colección `ValeExpress` (52 variables, modos Claro y
+Oscuro). Las medidas viven en la colección `Medida`. Cambiar un token en Figma
+cambia las cinco secciones a la vez, y el mismo cambio en
+`design/generar-paleta.mjs` lo lleva al código.
+
+### Lo que cambió respecto al diseño anterior
+
+| Cambio | Por qué |
+|---|---|
+| Paleta regenerada desde la misma semilla | Sube el contraste al sol y completa los 48 roles, incluido el modo oscuro |
+| Navegación inferior a barra corta de 64dp | Recupera 16dp de alto y el indicador responde al toque |
+| El chip de etapa sale de la fila salvo que haya acción pendiente | La lista deja de ser un semáforo de seis colores |
+| Seis colores de etapa pasan a cuatro de estado | El color dice de quién depende la siguiente acción |
+| La búsqueda es la barra superior de Chats | Es lo primero que hace el promotor al abrir |
+| La franja CRM se compacta a una fila con progreso ondulado | Devuelve altura a los mensajes |
+| Tres pantallas nuevas: Prospectos, Visitas, Perfil | La barra las ofrecía y no existían |
+| Cuatro estados de pantalla | No existía ninguno |
 
 ---
 
