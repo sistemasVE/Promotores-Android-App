@@ -1,19 +1,30 @@
 package mx.valeexpress.promotores
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.test.rule.GrantPermissionRule
 import mx.valeexpress.promotores.datos.ProspectosDeEjemplo
 import mx.valeexpress.promotores.ui.AppPromotores
 import mx.valeexpress.promotores.ui.pantallas.TAG_LISTA_PROSPECTOS
+import mx.valeexpress.promotores.ui.pantallas.buro.PasoDatos
+import mx.valeexpress.promotores.ui.pantallas.buro.TerminosYCondiciones
 import mx.valeexpress.promotores.ui.theme.PromotoresTheme
 import org.junit.Rule
 import org.junit.Test
@@ -35,6 +46,15 @@ class RecorridoDeLaAppTest {
 
     @get:Rule
     val compose = createComposeRule()
+
+    /**
+     * El paso de captura abre la camara, y sin permiso ensena el aviso en
+     * vez del visor. Concederlo aqui deja la prueba independiente de lo que
+     * el telefono tenga guardado de una corrida anterior.
+     */
+    @get:Rule
+    val permisoDeCamara: GrantPermissionRule =
+        GrantPermissionRule.grant(android.Manifest.permission.CAMERA)
 
     private fun arranca() {
         compose.setContent {
@@ -155,7 +175,44 @@ class RecorridoDeLaAppTest {
         compose.onNode(hasText("He leido", substring = true)).performScrollTo().performClick()
         compose.onNodeWithText("Continuar").performScrollTo().performClick()
         compose.onNodeWithText("Centra el frente de la INE en el marco").assertIsDisplayed()
+        // El obturador esta apagado hasta que CameraX enlaza la camara.
+        compose.waitUntil(timeoutMillis = 15_000) {
+            compose.onAllNodesWithContentDescription("Tomar la foto")
+                .fetchSemanticsNodes()
+                .any { it.config.getOrNull(SemanticsProperties.Disabled) == null }
+        }
         compose.onNodeWithContentDescription("Tomar la foto").performClick()
+        // La camara real tarda en escribir el archivo: el obturador vuelve
+        // antes de que exista la foto que revisar.
+        compose.waitUntil(timeoutMillis = 20_000) {
+            compose.onAllNodesWithText("Usar esta foto").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithText("Usar esta foto").assertIsDisplayed()
+    }
+
+    @Test
+    fun los_terminos_se_abren_desde_la_leyenda_y_citan_la_ley() {
+        // Esta prueba monta el paso de datos directamente en vez de recorrer
+        // la camara dos veces: lo que se comprueba es el documento legal, y
+        // hacerlo depender de dos capturas reales la volvia lenta y fragil.
+        compose.setContent {
+            PromotoresTheme {
+                var viendo by remember { mutableStateOf(false) }
+                PasoDatos(
+                    prospecto = ProspectosDeEjemplo.maria,
+                    alEnviarNip = { },
+                    alVerTerminos = { viendo = true },
+                )
+                if (viendo) TerminosYCondiciones(alCerrar = { viendo = false })
+            }
+        }
+
+        compose.onNode(hasText("terminos y condiciones", substring = true))
+            .performScrollTo()
+            .performClick()
+        compose.onNodeWithText("Terminos y Condiciones").assertIsDisplayed()
+        // Las referencias legales son las del contrato real, no un relleno.
+        compose.onNode(hasText("articulo 28", substring = true)).performScrollTo().assertIsDisplayed()
+        compose.onNode(hasText("NOM-151", substring = true)).performScrollTo().assertIsDisplayed()
     }
 }

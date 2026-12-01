@@ -6,7 +6,7 @@ package mx.valeexpress.promotores.datos
  * Viven aqui mientras no hay backend. Cuando lo haya, lo que cambia es el
  * repositorio, no las pantallas: ninguna conoce esta lista.
  */
-internal object ProspectosDeEjemplo {
+object ProspectosDeEjemplo {
 
     val maria = Prospecto(
         id = "p-001",

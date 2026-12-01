@@ -26,11 +26,15 @@ import mx.valeexpress.promotores.datos.Prospecto
 import mx.valeexpress.promotores.ui.Espacio
 import mx.valeexpress.promotores.ui.componentes.CampoDeFicha
 import mx.valeexpress.promotores.ui.componentes.Casilla
+import mx.valeexpress.promotores.ui.componentes.CasillaConEnlace
 import mx.valeexpress.promotores.ui.componentes.Tarjeta
 
-private const val LEYENDA_TERMINOS =
-    "Acepto los terminos y condiciones y que ValeExpress me contacte por medios " +
-        "electronicos, incluido el NIP que llega por mensaje."
+/** La leyenda de terminos se parte para que el enlace viva dentro del texto. */
+private const val TERMINOS_ANTES = "Acepto los "
+private const val TERMINOS_ENLACE = "terminos y condiciones"
+private const val TERMINOS_DESPUES =
+    " y que ValeExpress me contacte por medios electronicos, incluido el NIP que " +
+        "llega por mensaje."
 
 private const val LEYENDA_BURO =
     "Autorizo a ValeExpress S.A. de C.V. a consultar mi historial crediticio en " +
@@ -48,6 +52,7 @@ private const val LEYENDA_BURO =
 fun PasoDatos(
     prospecto: Prospecto,
     alEnviarNip: () -> Unit,
+    alVerTerminos: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var codigoPostal by remember { mutableStateOf("80145") }
@@ -88,7 +93,14 @@ fun PasoDatos(
             }
 
             Tarjeta(titulo = "Permisos") {
-                Casilla(aceptaTerminos, { aceptaTerminos = it }, LEYENDA_TERMINOS)
+                CasillaConEnlace(
+                    marcada = aceptaTerminos,
+                    alCambiar = { aceptaTerminos = it },
+                    antesDelEnlace = TERMINOS_ANTES,
+                    textoDelEnlace = TERMINOS_ENLACE,
+                    despuesDelEnlace = TERMINOS_DESPUES,
+                    alAbrirEnlace = alVerTerminos,
+                )
                 Casilla(autorizaBuro, { autorizaBuro = it }, LEYENDA_BURO)
             }
         }

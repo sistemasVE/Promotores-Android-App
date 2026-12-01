@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import android.net.Uri
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.delay
 import mx.valeexpress.promotores.datos.Buro
@@ -49,8 +50,9 @@ fun FlujoBuro(
     modifier: Modifier = Modifier,
 ) {
     var estado by remember { mutableStateOf<EstadoBuro>(EstadoBuro.Capturando(PasoBuro.AVISO)) }
-    var fotoTomada by remember { mutableStateOf(false) }
+    var foto by remember { mutableStateOf<Uri?>(null) }
     var fase by remember { mutableStateOf(FaseDeEspera.ENVIANDO) }
+    var viendoTerminos by remember { mutableStateOf(false) }
 
     // La espera avanza sola. Cuando haya backend, lo que cambia es de donde
     // sale el resultado, no la forma de esta pantalla.
@@ -94,11 +96,11 @@ fun FlujoBuro(
 
                 PasoBuro.INE_FRENTE, PasoBuro.INE_REVERSO -> PasoCaptura(
                     cara = actual.paso,
-                    tomada = fotoTomada,
-                    alDisparar = { fotoTomada = true },
-                    alRepetir = { fotoTomada = false },
+                    foto = foto,
+                    alTomarFoto = { foto = it },
+                    alRepetir = { foto = null },
                     alConfirmar = {
-                        fotoTomada = false
+                        foto = null
                         estado = EstadoBuro.Capturando(
                             if (actual.paso == PasoBuro.INE_FRENTE) PasoBuro.INE_REVERSO else PasoBuro.DATOS,
                         )
@@ -107,6 +109,7 @@ fun FlujoBuro(
 
                 PasoBuro.DATOS -> PasoDatos(
                     prospecto = prospecto,
+                    alVerTerminos = { viendoTerminos = true },
                     alEnviarNip = {
                         estado = EstadoBuro.Autorizando(prospecto.telefono, NIP_DE_EJEMPLO.take(3))
                     },
@@ -130,5 +133,11 @@ fun FlujoBuro(
                 alVolverAlPerfil = { alTerminar(actual.resultado) },
             )
         }
+    }
+
+    // Los terminos tapan la pantalla entera: lo que el prospecto acepta no
+    // puede quedar detras de un formulario a medio llenar.
+    if (viendoTerminos) {
+        TerminosYCondiciones(alCerrar = { viendoTerminos = false })
     }
 }
