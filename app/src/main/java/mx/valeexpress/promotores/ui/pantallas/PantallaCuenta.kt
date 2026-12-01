@@ -3,9 +3,11 @@ package mx.valeexpress.promotores.ui.pantallas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -49,7 +51,6 @@ fun PantallaCuenta(
     cerradosDelMes: Int,
     enProceso: Int,
     modifier: Modifier = Modifier,
-    espacioInferior: PaddingValues = PaddingValues(),
 ) {
     var notificaciones by remember { mutableStateOf(true) }
 
@@ -61,7 +62,10 @@ fun PantallaCuenta(
                 .padding(
                     start = Espacio.l,
                     end = Espacio.l,
-                    bottom = espacioInferior.calculateBottomPadding() + Espacio.xxlPlus,
+                    // La pildora flota encima y la barra del sistema debajo:
+                    // el ultimo ajuste tiene que quedar por encima de ambas.
+                    bottom = Espacio.xxlPlus +
+                        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
                 ),
             verticalArrangement = Arrangement.spacedBy(Espacio.l),
         ) {

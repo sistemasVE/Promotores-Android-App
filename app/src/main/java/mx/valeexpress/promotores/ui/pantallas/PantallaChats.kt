@@ -48,7 +48,7 @@ fun PantallaChats(
                 start = Espacio.l,
                 end = Espacio.l,
                 top = Espacio.s,
-                bottom = espacioInferior.calculateBottomPadding() + Espacio.xxlPlus,
+                bottom = espacioInferior.calculateBottomPadding(),
             ),
             verticalArrangement = Arrangement.spacedBy(Espacio.xs),
         ) {

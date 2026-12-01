@@ -1,6 +1,7 @@
 package mx.valeexpress.promotores.datos
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -20,6 +21,7 @@ class ProspectoTest {
         ),
         paso: PasoEmbudo = PasoEmbudo.INE,
         buro: Buro = Buro.SinConsultar,
+        seguimiento: Seguimiento = Seguimiento.ME_TOCA,
     ) = Prospecto(
         id = "p-test",
         nombres = nombres,
@@ -31,7 +33,7 @@ class ProspectoTest {
         curp = "ROSM880314MSLDNR09",
         domicilio = Domicilio("Av. Alvaro Obregon", "1245", "Las Quintas", "Culiacan", "Sin."),
         paso = paso,
-        seguimiento = Seguimiento.ME_TOCA,
+        seguimiento = seguimiento,
         etapa = "Me toca a mi",
         documentos = documentos,
         buro = buro,
@@ -113,5 +115,44 @@ class ProspectoTest {
     fun `el embudo tiene cinco pasos numerados del uno al cinco`() {
         assertEquals(5, PasoEmbudo.total)
         assertEquals(listOf(1, 2, 3, 4, 5), PasoEmbudo.entries.map { it.numero })
+    }
+
+    @Test
+    fun `la siguiente accion es lo que falta cuando falta algo`() {
+        assertEquals("Falta el reverso de la INE", prospecto().queSigue)
+    }
+
+    @Test
+    fun `con todo entregado la siguiente accion no repite la etapa`() {
+        val p = prospecto(
+            documentos = TipoDocumento.entries.map { Documento(it, entregado = true) },
+            paso = PasoEmbudo.CONTRATO,
+            buro = Buro.Aprobado(folio = "VE-2026-0401", fecha = "27 de noviembre de 2026"),
+        )
+        assertEquals("Entregar el contrato", p.queSigue)
+        assertNotEquals(p.etapa, p.queSigue)
+    }
+
+    @Test
+    fun `esperando a un tercero la siguiente accion lo dice`() {
+        val p = prospecto(
+            documentos = TipoDocumento.entries.map { Documento(it, entregado = true) },
+            paso = PasoEmbudo.CONTRATO,
+            buro = Buro.Aprobado(folio = "VE-2026-0377", fecha = "20 de noviembre de 2026"),
+            seguimiento = Seguimiento.ESPERA_A_OTRO,
+        )
+        assertEquals("Esperando la firma", p.queSigue)
+    }
+
+    @Test
+    fun `cada paso del embudo tiene su propia siguiente accion`() {
+        val frases = PasoEmbudo.entries.map { paso ->
+            prospecto(
+                documentos = TipoDocumento.entries.map { Documento(it, entregado = true) },
+                paso = paso,
+                buro = Buro.Aprobado(folio = "VE-1", fecha = "hoy"),
+            ).queSigue
+        }
+        assertEquals(frases.size, frases.toSet().size)
     }
 }

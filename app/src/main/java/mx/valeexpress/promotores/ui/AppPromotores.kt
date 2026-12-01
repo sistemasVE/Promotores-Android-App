@@ -2,7 +2,10 @@ package mx.valeexpress.promotores.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -15,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -33,6 +37,9 @@ import mx.valeexpress.promotores.ui.pantallas.PantallaPerfilProspecto
 import mx.valeexpress.promotores.ui.pantallas.PantallaProspectos
 import mx.valeexpress.promotores.ui.pantallas.PantallaVisitas
 
+/** Alto que ocupa la pildora flotante con su margen inferior. */
+private val ALTO_PILDORA = 72.dp
+
 /**
  * Raiz de la app: el grafo de navegacion y la pildora que flota encima.
  *
@@ -43,6 +50,12 @@ import mx.valeexpress.promotores.ui.pantallas.PantallaVisitas
 fun AppPromotores(
     repositorio: RepositorioCrm = remember { RepositorioEnMemoria() },
 ) {
+    // La pildora flota sobre las listas y debajo esta la barra del sistema.
+    // El hueco se calcula una vez y lo reciben las tres listas: si manana la
+    // pildora cambia de alto, cambia aqui y no en cada pantalla.
+    val huecoBajoLaLista = PaddingValues(
+        bottom = ALTO_PILDORA + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+    )
     val navController = rememberNavController()
     val entrada by navController.currentBackStackEntryAsState()
     val rutaActual = entrada?.destination?.route
@@ -64,7 +77,7 @@ fun AppPromotores(
                         alAbrirChat = { chat ->
                             chat.prospectoId?.let { navController.navigate(Rutas.perfilProspecto(it)) }
                         },
-                        espacioInferior = PaddingValues(bottom = Espacio.xxlPlus),
+                        espacioInferior = huecoBajoLaLista,
                     )
                 }
                 composable(Destino.PROSPECTOS.ruta) {
@@ -73,7 +86,7 @@ fun AppPromotores(
                         prospectos = prospectos,
                         alAbrirProspecto = { navController.navigate(Rutas.perfilProspecto(it.id)) },
                         alAbrirChat = { navController.navigate(Destino.CHATS.ruta) },
-                        espacioInferior = PaddingValues(bottom = Espacio.xxlPlus),
+                        espacioInferior = huecoBajoLaLista,
                     )
                 }
                 composable(Destino.VISITAS.ruta) {
@@ -81,7 +94,7 @@ fun AppPromotores(
                     PantallaVisitas(
                         visitas = visitas,
                         alAbrirVisita = { navController.navigate(Rutas.perfilProspecto(it.prospectoId)) },
-                        espacioInferior = PaddingValues(bottom = Espacio.xxlPlus),
+                        espacioInferior = huecoBajoLaLista,
                     )
                 }
                 composable(Destino.PERFIL.ruta) {
@@ -91,7 +104,6 @@ fun AppPromotores(
                         telefonoVinculado = "+52 667 100 0001",
                         cerradosDelMes = prospectos.count { it.paso == PasoEmbudo.PEDIDO },
                         enProceso = prospectos.count { it.paso != PasoEmbudo.PEDIDO },
-                        espacioInferior = PaddingValues(bottom = Espacio.xxlPlus),
                     )
                 }
 

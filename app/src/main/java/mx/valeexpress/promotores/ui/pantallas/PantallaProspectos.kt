@@ -22,6 +22,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import mx.valeexpress.promotores.datos.PasoEmbudo
 import mx.valeexpress.promotores.datos.Prospecto
@@ -30,6 +31,9 @@ import mx.valeexpress.promotores.ui.componentes.Avatar
 import mx.valeexpress.promotores.ui.componentes.ChipEstado
 import mx.valeexpress.promotores.ui.componentes.Tarjeta
 import mx.valeexpress.promotores.ui.componentes.contenidoDeLista
+
+/** Identifica la lista para que las pruebas puedan desplazarla. */
+const val TAG_LISTA_PROSPECTOS = "lista-prospectos"
 
 /**
  * A quien le toca seguimiento hoy.
@@ -56,7 +60,10 @@ fun PantallaProspectos(
             },
         )
         LazyColumn(
-            contentPadding = contenidoDeLista(espacioInferior.calculateBottomPadding() + Espacio.xxlPlus),
+            // La prueba de recorrido necesita desplazar la lista: en un
+            // telefono de 360dp solo caben dos tarjetas y media.
+            modifier = Modifier.testTag(TAG_LISTA_PROSPECTOS),
+            contentPadding = contenidoDeLista(espacioInferior.calculateBottomPadding()),
             verticalArrangement = Arrangement.spacedBy(Espacio.m),
         ) {
             items(prospectos, key = { it.id }) { prospecto ->
@@ -93,7 +100,7 @@ private fun TarjetaDeProspecto(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = prospecto.queFalta ?: prospecto.etapa,
+                    text = prospecto.queSigue,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

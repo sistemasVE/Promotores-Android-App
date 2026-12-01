@@ -46,7 +46,7 @@ fun PantallaVisitas(
     Column(modifier = modifier) {
         TopAppBar(title = { Text("Visitas") })
         LazyColumn(
-            contentPadding = contenidoDeLista(espacioInferior.calculateBottomPadding() + Espacio.xxlPlus),
+            contentPadding = contenidoDeLista(espacioInferior.calculateBottomPadding()),
             verticalArrangement = Arrangement.spacedBy(Espacio.m),
         ) {
             porDia.forEach { (dia, delDia) ->

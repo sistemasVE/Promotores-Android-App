@@ -6,8 +6,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -90,8 +93,14 @@ fun PantallaPerfilProspecto(
             BloqueBuro(prospecto, alConsultarBuro)
             prospecto.proximaVisita?.let { BloqueVisita(it) }
             prospecto.notas?.let { BloqueNotas(it) }
-            // Hueco para que el ultimo bloque no quede debajo de la pildora.
-            Spacer(Modifier.height(Espacio.xxlPlus))
+            // El ultimo bloque tiene que quedar por encima de la barra de
+            // navegacion del sistema, que en este telefono son 48dp de
+            // botones. Medido: sin esto, "Notas" sale debajo de ellos.
+            Spacer(
+                Modifier.height(
+                    Espacio.l + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+                ),
+            )
         }
     }
 }

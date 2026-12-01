@@ -125,4 +125,21 @@ data class Prospecto(
                 else -> null
             }
         }
+
+    /**
+     * La siguiente accion concreta, para el renglon de la lista.
+     *
+     * Nunca repite la etapa: el chip de al lado ya la dice, y dos veces lo
+     * mismo en la misma tarjeta no informa de nada.
+     */
+    val queSigue: String
+        get() = queFalta ?: when (paso) {
+            PasoEmbudo.CONTACTO -> "Escribirle por primera vez"
+            PasoEmbudo.INE -> "Pedir la INE"
+            PasoEmbudo.BURO -> "Consultar el buro"
+            PasoEmbudo.CONTRATO ->
+                if (seguimiento == Seguimiento.ME_TOCA) "Entregar el contrato" else "Esperando la firma"
+            PasoEmbudo.PEDIDO ->
+                if (seguimiento == Seguimiento.CERRADO) "Ya levanto su primer pedido" else "Levantar el primer pedido"
+        }
 }
