@@ -1,0 +1,377 @@
+# Sistema de diseño: ValeExpress Promotores
+
+Este archivo manda sobre cualquier decisión visual de la app. Si una pantalla
+nueva contradice algo de aquí, se cambia la pantalla, o se cambia este archivo
+primero y se dice por qué.
+
+**Base técnica.** Material 3 Expressive, la versión vigente de Material Design.
+En código: `androidx.compose.material3:material3:1.5.0` (estable desde el 18 de
+noviembre de 2026), que promovió a estables las APIs expresivas de theming,
+componentes y movimiento. En diseño: la librería M3 de Figma con los tokens de
+`design/tokens.json`.
+
+---
+
+## 1. Las seis reglas
+
+Valen para cada pantalla, cada componente y cada parche de una línea.
+
+1. **Ningún color literal fuera del tema.** Todo sale de `MaterialTheme.colorScheme`
+   o de `LocalEstadoColors`. Un `Color(0xFF...)` dentro de una pantalla es un bug.
+2. **Ningún tamaño de texto literal.** Todo sale de `MaterialTheme.typography`.
+3. **Ningún componente propio que ya exista en M3.** Antes de escribir uno,
+   busca en el catálogo. La lista de los que usamos está en la sección 4.
+4. **Todo lo tocable mide 48dp o más**, aunque el ícono dibujado sea de 24dp.
+5. **El color nunca es la única señal.** Cada estado trae texto, y cuando hace
+   falta, ícono. Un promotor daltónico y un promotor bajo el sol leen lo mismo.
+6. **Toda pantalla define sus cuatro estados**: con datos, vacía, cargando y con
+   error. Una pantalla sin los cuatro no está terminada.
+
+---
+
+## 2. Para quién se diseña
+
+El usuario es un promotor de crédito en campo. De ahí salen las decisiones, no
+de un gusto estético:
+
+| Realidad de uso | Lo que obliga en el diseño |
+|---|---|
+| Teléfono al sol, pantalla sucia | Contraste alto, nada de texto gris claro sobre fondo claro |
+| Una mano, caminando | Acciones principales en la mitad inferior, objetivos de 48dp |
+| Datos móviles intermitentes | Estado de envío visible en cada mensaje, y la app funciona con lo que ya descargó |
+| Trabaja entre 20 y 60 conversaciones al día | La lista se escanea en segundos, nada compite por atención |
+| Cobra por expediente cerrado | Lo primero que se ve en cada pantalla es qué falta para cerrar |
+
+Consecuencia que atraviesa todo: **la pregunta que la app responde en cada
+pantalla es "¿qué me toca hacer ahora?"**, no "¿qué información hay?".
+
+---
+
+## 3. Fundaciones
+
+### 3.1 Color
+
+**Semilla:** `#3b5ba9`, el azul que ya traía el diseño. Se conserva como
+identidad y se genera con él la paleta completa.
+
+**Generación:** `material-color-utilities`, esquema Vibrant, contraste 0, para
+claro y oscuro. El resultado sube la energía del azul sin mover el matiz: el
+primario pasa de `#3b5ba9` a `#0055d3` y el contenedor claro queda en `#dae2ff`,
+casi idéntico al `#dce1ff` anterior. Las burbujas y los chips se ven como antes;
+los botones y el FAB pesan más.
+
+Valores clave:
+
+| Rol | Claro | Oscuro |
+|---|---|---|
+| primary | `#0055d3` | `#b2c5ff` |
+| onPrimary | `#ffffff` | `#002b73` |
+| primaryContainer | `#dae2ff` | `#0040a2` |
+| surface | `#faf8ff` | `#10131c` |
+| onSurface | `#181b25` | `#e0e2ef` |
+| surfaceContainer | `#ecedfb` | `#1c1f29` |
+| outline | `#737685` | `#8d909f` |
+| error | `#ba1a1a` | `#ffb4ab` |
+
+Los 48 roles de ambos modos están en `design/palette.json` y ya compilados en
+`ui/theme/Color.kt`.
+
+**Sin color dinámico.** Material You tomaría el color del fondo de pantalla del
+promotor. Se descarta por dos razones: la app deja de reconocerse entre las
+veinte que trae abiertas, y los colores de estado dejarían de significar lo
+mismo en dos teléfonos distintos.
+
+**Contraste.** Se revisaron los 28 pares que la app usa de verdad. Todos pasan
+AA (4.5:1) salvo `outline` sobre `surface`, que da 4.28:1 y solo se usa en
+bordes de 1dp, donde el mínimo aplicable es 3:1.
+
+#### Los estados del expediente
+
+El diseño actual pinta las seis etapas del embudo con seis colores. Eso
+convierte la lista de chats en un semáforo y obliga a memorizar una leyenda.
+La regla nueva: **el color dice de quién depende la siguiente acción, y el
+número dice en qué paso va.**
+
+| Situación | Color | Ejemplo de etapa |
+|---|---|---|
+| Espera algo del promotor | `LocalEstadoColors.accion` (ámbar `#ffdcc0`) | Nuevo, Revisando expediente |
+| Espera a un tercero | `secondaryContainer` | Consultando CC |
+| Cerró a favor | `LocalEstadoColors.completo` (verde `#8af8c2`) | Resultado expediente aprobado |
+| Cerrado sin avance | `surfaceContainerHighest` con texto `onSurfaceVariant` | Sin prospecto |
+
+Cuatro colores en vez de seis, y el ámbar deja de ser decorativo: significa "te
+toca a ti". El avance (3 de 5) se comunica con el indicador de progreso y el
+número del paso.
+
+### 3.2 Tipografía
+
+La escala de M3 Expressive, sin cambios: 15 estilos base más 15 variantes
+`Emphasized` que Compose ya trae. Familia: la del sistema, Roboto.
+
+| Uso | Estilo |
+|---|---|
+| Título de pantalla | `headlineSmall` |
+| Título de barra superior | `titleLarge` |
+| Nombre en una fila de lista | `titleMedium` |
+| Texto de lectura, mensajes | `bodyLarge` |
+| Apoyo, previews, marcas de tiempo | `bodyMedium` |
+| Botones, pestañas, chips | `labelLarge` |
+| Texto de navegación inferior | `labelMedium` |
+
+Los estilos `Emphasized` entran en un solo sitio: cuando un dato cambia y hay
+que notarlo (el saldo de documentos que faltan, el resultado de la consulta).
+No se usan para decorar.
+
+**Nada de 11sp ni de gris claro para texto que importa.** El mínimo de contenido
+real es `bodyMedium` (14sp). `labelSmall` queda para contadores y badges.
+
+### 3.3 Forma
+
+La escala de M3 Expressive, ocho tamaños, verificados en el fuente de androidx:
+
+| Token | dp | Dónde |
+|---|---|---|
+| extraSmall | 4 | Badges, indicadores |
+| small | 8 | Chips de filtro apretados |
+| medium | 12 | Campos de texto, celdas |
+| large | 16 | Tarjetas, hojas internas |
+| largeIncreased | 20 | Tarjetas destacadas |
+| extraLarge | 28 | Barra de búsqueda, burbujas, diálogos |
+| extraLargeIncreased | 32 | Hoja modal |
+| extraExtraLarge | 48 | Contenedores de pantalla completa |
+
+Dos usos expresivos permitidos, y solo dos:
+
+- **El FAB y los botones de selección cambian de forma al pulsarse**, que es el
+  comportamiento por defecto de `ToggleButton` y de los chips con shape morphing
+  en 1.5.0. Se deja activo, no se desactiva.
+- **El avatar del contacto puede usar una forma de `MaterialShapes`** en la ficha
+  del prospecto. Un sitio, no doce. Esa API sigue siendo experimental, así que
+  la ficha funciona igual si se retira.
+
+Todo lo demás es rectángulo redondeado. Nada de formas de galleta en listas.
+
+### 3.4 Movimiento
+
+`MotionScheme.expressive()` para toda la app, declarado una vez en
+`PromotoresTheme`. Los componentes de M3 ya lo consumen; no se animan a mano.
+
+Cuando haga falta animar algo propio, se toma el spec del tema en vez de
+inventar duraciones:
+
+| Qué se mueve | Spec |
+|---|---|
+| Posición, tamaño, forma | `MaterialTheme.motionScheme.defaultSpatialSpec()` |
+| Entradas rápidas, pulsaciones | `fastSpatialSpec()` |
+| Transiciones de pantalla completa | `slowSpatialSpec()` |
+| Color, opacidad | `defaultEffectsSpec()` o `fastEffectsSpec()` |
+
+Reglas:
+
+1. Ninguna duración literal en milisegundos dentro de una pantalla.
+2. El movimiento comunica origen y destino. Un elemento que aparece de la nada
+   en el centro no explica de dónde vino.
+3. Predictive back activo. La transición de salida la define el sistema.
+4. Nada se mueve más de una vez por interacción.
+
+### 3.5 Espacio y tacto
+
+Rejilla de 4dp. Los valores que se usan: 4, 8, 12, 16, 24, 32.
+
+- Margen lateral de pantalla: 16dp.
+- Separación entre bloques de una pantalla: 24dp.
+- Separación dentro de un bloque: 8dp o 12dp.
+- Altura mínima de fila tocable: 56dp. Objetivo táctil mínimo: 48x48dp.
+- Edge to edge obligatorio: el contenido va bajo las barras del sistema y se
+  protege con los insets, sin colores de barra fijos.
+
+### 3.6 Iconos
+
+Material Symbols, estilo Rounded, peso 400, relleno solo para el elemento
+seleccionado de la navegación. Tamaño 24dp dentro de un objetivo de 48dp.
+
+Cada ícono que no es decorativo lleva `contentDescription`. Los que acompañan a
+una etiqueta visible lo llevan en `null`, para que el lector de pantalla no diga
+el nombre dos veces.
+
+---
+
+## 4. Componentes
+
+### Se usan estos
+
+| Papel en la app | Componente M3 |
+|---|---|
+| Barra superior con búsqueda | `AppBarWithSearch` (experimental en 1.5.0) o `SearchBar` sobre `TopAppBar` |
+| Barra superior de detalle | `TopAppBar`, y `MediumFlexibleTopAppBar` cuando el título necesita dos líneas |
+| Navegación principal | `ShortNavigationBar` en teléfono, `ModalWideNavigationRail` desde ancho medio |
+| Acción principal flotante | `FloatingActionButton`, o `FloatingActionButtonMenu` cuando sean varias |
+| Acciones contextuales sobre una lista | `HorizontalFloatingToolbar` |
+| Filtros | `FilterChip` con shape morphing |
+| Selección de una opción entre pocas | `ToggleButton` dentro de `ButtonGroup` |
+| Filas de conversación y de prospecto | `ListItem` |
+| Avance del expediente | `LinearWavyProgressIndicator` |
+| Carga de pantalla | `ContainedLoadingIndicator` (experimental) o `CircularProgressIndicator` |
+| Recarga manual | `PullToRefreshBox` |
+| Confirmaciones destructivas | `AlertDialog` |
+| Formularios largos y acciones secundarias | `ModalBottomSheet` |
+| Aviso de lo que acaba de pasar | `Snackbar` |
+
+### No se usan
+
+- Componentes propios que dupliquen uno de arriba.
+- Tarjeta dentro de tarjeta. Si hay que agrupar dentro de una tarjeta, se usa
+  separación y tipografía.
+- Sombras para jerarquía. En M3 la jerarquía la da el nivel de superficie
+  (`surfaceContainerLow` a `surfaceContainerHighest`). La elevación queda para
+  lo que de verdad flota: FAB, hojas y menús.
+- Emojis como íconos.
+- Mayúsculas espaciadas ni etiquetas tipo "EXPEDIENTE" sobre un título.
+- Divisores entre todas las filas. Se separa con espacio; el divisor se reserva
+  para el cambio de sección.
+
+---
+
+## 5. Patrones
+
+### Navegación
+
+Cuatro destinos fijos abajo: Chats, Prospectos, Visitas, Perfil. Son cuatro
+porque cada uno responde a una pregunta distinta del día del promotor, y porque
+por debajo de cinco la barra se lee de un vistazo.
+
+- Un toque en el destino activo sube la lista al principio.
+- El detalle entra como pantalla nueva, nunca como pestaña dentro de la lista.
+- La vuelta siempre devuelve la posición de scroll.
+
+### Listas
+
+Cada fila da tres datos como máximo: quién, qué pasó, cuándo. Todo lo demás vive
+en el detalle. La etapa del expediente aparece en la fila solo cuando exige algo
+del promotor.
+
+Orden de lectura dentro de una fila: avatar, nombre, última línea, marca de
+tiempo a la derecha. El contador de no leídos va bajo la marca de tiempo.
+
+### Formularios
+
+- Una columna, campos a ancho completo.
+- `OutlinedTextField` con etiqueta flotante.
+- El error aparece debajo del campo, con texto que dice cómo arreglarlo.
+- El botón principal queda fijo abajo, separado del contenido, y se deshabilita
+  solo cuando falta un dato obligatorio.
+
+### Los cuatro estados de pantalla
+
+| Estado | Qué se muestra |
+|---|---|
+| Con datos | Lo normal |
+| Vacío | Ícono grande en `surfaceVariant`, una frase que dice qué pasará cuando haya datos, y la acción que lo provoca |
+| Cargando | Esqueletos con la forma del contenido real para listas; indicador circular solo para pantallas de un dato |
+| Error | Qué pasó, en una frase sin tecnicismos, y un botón para reintentar |
+
+Caso aparte, el más frecuente en campo: **sin conexión**. La app muestra lo
+último que descargó, marca el mensaje pendiente con su ícono de reloj, y pone
+una franja persistente en la parte superior mientras no haya red.
+
+### Feedback
+
+- Lo que se hizo: `Snackbar`, con deshacer cuando la acción se puede revertir.
+- Lo que se va a hacer y no se puede deshacer: `AlertDialog`.
+- Lo que tarda: el componente mismo muestra su carga, el botón no cambia de
+  tamaño mientras ocurre.
+
+---
+
+## 6. Reglas por pantalla
+
+### Chats
+
+La pantalla de trabajo. Encima de todo, la búsqueda. Después los filtros, y la
+lista ocupa el resto.
+
+- Los filtros van en una fila que se desplaza, con la primera posición siempre
+  visible y el borde derecho cortado a propósito para que se vea que hay más.
+- La fila muestra el chip de etapa solo si el expediente espera al promotor.
+- El FAB abre un menú con las dos acciones reales: chat nuevo y prospecto nuevo.
+
+### Conversación
+
+- La identidad del contacto y el estado del expediente comparten una sola franja
+  bajo la barra superior: etapa, documentos que faltan y barra de avance.
+- "Ver ficha" es la única acción secundaria de esa franja.
+- Las plantillas rápidas se desplazan en una fila sobre el compositor y se
+  ocultan cuando el campo tiene texto.
+- Cada burbuja saliente lleva su estado de envío.
+
+### Ficha del prospecto
+
+- Encabezado con avatar, nombre, teléfono y etapa.
+- Cuatro acciones en fila: Mensaje, Llamar, Agendar visita, Expediente.
+- El avance de la solicitud es el bloque principal: cinco pasos, el actual
+  marcado y con el detalle de qué falta.
+- Visita y notas debajo, cada una como bloque propio.
+
+### Vincular WhatsApp
+
+- Un solo objetivo por pantalla y el botón principal fijo abajo.
+- El código se muestra en bloques grandes, legibles a un brazo de distancia.
+- La vigencia se ve siempre; al expirar, el botón cambia a "Pedir otro código".
+
+### Las tres que faltan
+
+| Pantalla | Qué responde | Contenido mínimo |
+|---|---|---|
+| Prospectos | ¿A quién le toca seguimiento hoy? | Lista ordenada por quién espera al promotor, filtros por etapa |
+| Visitas | ¿Dónde tengo que estar y cuándo? | Agenda por día, dirección, acceso a mapa y a la conversación |
+| Perfil | ¿Cómo voy y cómo configuro esto? | Cuenta, estado de vinculación de WhatsApp, cifras del mes, cerrar sesión |
+
+---
+
+## 7. Qué cambia respecto al Figma de hoy
+
+| Pantalla | Cambio | Por qué |
+|---|---|---|
+| Todas | Paleta regenerada desde la misma semilla | Sube el contraste al sol y completa los 48 roles, incluido el modo oscuro |
+| Todas | Navegación inferior a `ShortNavigationBar` | Recupera 20dp de alto y la forma del indicador responde al toque |
+| Chats | El chip de etapa sale de la fila salvo que haya acción pendiente | La lista deja de ser un semáforo de seis colores |
+| Chats | Filtros con corte visible a la derecha | Hoy se desbordan 20dp sin señal de que hay más |
+| Chats | El FAB abre menú de dos acciones | Crear prospecto hoy no tiene entrada |
+| Conversación | La franja CRM se compacta a una fila con avance | Devuelve altura a los mensajes |
+| Ficha | El paso actual se destaca con tipografía, no solo con color | Regla 5 |
+| Todas | Estados vacío, carga, error y sin conexión | Hoy no existen |
+| Todas | Modo oscuro renderizado | Los tokens ya tenían dos modos y ninguna pantalla lo usaba |
+
+---
+
+## 8. Antes de dar una pantalla por terminada
+
+1. Ningún color ni tamaño de texto literal en el archivo.
+2. Los cuatro estados existen y se ven.
+3. Se ve en claro y en oscuro.
+4. Se ve con el tamaño de fuente del sistema al 200% sin texto cortado.
+5. TalkBack recorre la pantalla en orden y nombra cada control.
+6. Todo lo tocable llega a 48dp.
+7. Funciona en 360dp de ancho y en 600dp.
+8. Predictive back muestra la pantalla anterior durante el gesto.
+
+---
+
+## 9. Cómo se regeneran los tokens
+
+La paleta sale de un script, no de una decisión manual. Para cambiar la semilla
+o el esquema:
+
+```bash
+cd design
+npm install            # instala la dependencia y le aplica el arreglo de imports
+node generar-paleta.mjs
+```
+
+El color semilla y los dos colores de estado están en las primeras líneas de
+`design/generar-paleta.mjs`. Cambiar uno y volver a ejecutar actualiza los tres
+archivos a la vez.
+
+`design/tokens.json` es lo que se importa a Figma como variables.
+`ui/theme/Color.kt` es lo que consume la app. Los dos salen de la misma
+ejecución, así que no se pueden desincronizar.

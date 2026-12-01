@@ -1,0 +1,13 @@
+{
+  "name": "valeexpress-design-tokens",
+  "private": true,
+  "type": "module",
+  "description": "Generador de la paleta de ValeExpress Promotores. Ver DESIGN.md seccion 9.",
+  "scripts": {
+    "postinstall": "node arreglar-imports.mjs",
+    "tokens": "node generar-paleta.mjs"
+  },
+  "dependencies": {
+    "@material/material-color-utilities": "0.4.0"
+  }
+}

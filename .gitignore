@@ -1,0 +1,15 @@
+# Node del generador de tokens
+design/node_modules/
+
+# Android / Gradle
+*.iml
+.gradle/
+local.properties
+.idea/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.keystore
