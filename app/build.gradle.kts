@@ -19,8 +19,18 @@ android {
         // WhatsApp, que desde 2025 tampoco corre por debajo de esa version.
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        // Sube solo con cada commit de main: asi cada APK que se instala por
+        // cable dice que version es (Ajustes > Apps > Promotores) y dos
+        // entregas nunca tienen el mismo numero. Sin git (un zip del codigo)
+        // queda en 1.
+        val commits = runCatching {
+            providers.exec {
+                commandLine("git", "rev-list", "--count", "HEAD")
+                isIgnoreExitValue = true
+            }.standardOutput.asText.get().trim().toIntOrNull()
+        }.getOrNull() ?: 1
+        versionCode = commits
+        versionName = "0.1.$commits"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

@@ -64,7 +64,7 @@ Somos dos programando. Para que la clave no estorbe:
   ```powershell
   git pull
   .\gradlew.bat assembleRelease
-  .\scripts\instalar.ps1      # un telefono conectado a la vez
+  .\scripts\instalar.ps1      # todos los telefonos conectados a la vez
   ```
 
   Nadie mas compila el APK que se reparte. Una version para promotores

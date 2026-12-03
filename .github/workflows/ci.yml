@@ -1,0 +1,58 @@
+# Lo minimo antes de fusionar: que compile, que pasen las pruebas del dominio
+# y que el lint de Android no encuentre errores. Somos dos fusionando en main;
+# sin esto nadie lo comprueba antes del merge.
+#
+# Las pruebas de recorrido (connectedDebugAndroidTest) necesitan un telefono y
+# se siguen corriendo a mano antes de repartir (ver README).
+#
+# El APK que sale de aqui se firma con la clave de debug del runner: sirve para
+# comprobar que compila, NO para repartir a los promotores.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compilar-y-probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # El versionCode sale de contar commits: con un clon superficial
+          # saldria 1.
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Pruebas unitarias
+        run: ./gradlew --no-daemon testDebugUnitTest
+
+      - name: Lint
+        run: ./gradlew --no-daemon lintDebug
+
+      - name: Compilar el release
+        run: ./gradlew --no-daemon assembleRelease
+
+      - name: Reportes si algo falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reportes
+          path: |
+            app/build/reports/
+            app/build/test-results/
+          retention-days: 7

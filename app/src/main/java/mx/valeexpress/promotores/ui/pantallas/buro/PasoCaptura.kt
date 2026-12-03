@@ -65,6 +65,11 @@ fun PasoCaptura(
 ) {
     val visor = LocalVisor.current
     val permiso = recordarPermisoDeCamara()
+    // La camara vive mientras dura este paso, no solo mientras se ve el visor:
+    // al revisar la foto, al repetirla y al pasar del frente al reverso ya
+    // esta abierta (reabrirla eran ~0,4 s en el Z2353). Se cierra al salir
+    // del paso, hacia los datos o fuera del flujo.
+    val control = if (permiso == EstadoDelPermiso.CONCEDIDO) recordarControlDeCamara() else null
 
     Surface(modifier = modifier.fillMaxSize(), color = visor.fondo) {
         Column(
@@ -83,7 +88,8 @@ fun PasoCaptura(
                     alConfirmar = alConfirmar,
                 )
 
-                permiso == EstadoDelPermiso.CONCEDIDO -> Camara(
+                control != null -> Camara(
+                    control = control,
                     cara = cara,
                     contorno = visor.contenido,
                     alTomarFoto = alTomarFoto,
@@ -103,11 +109,11 @@ fun PasoCaptura(
 
 @Composable
 private fun Camara(
+    control: ControlDeCamara,
     cara: PasoBuro,
     contorno: Color,
     alTomarFoto: (Uri?) -> Unit,
 ) {
-    val control = recordarControlDeCamara()
     val instruccion = when (cara) {
         PasoBuro.INE_FRENTE -> "Centra el frente de la INE en el marco"
         else -> "Se tiene que ver el codigo de barras completo"
