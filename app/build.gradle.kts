@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    // Consume el perfil base que genera :baselineprofile.
+    alias(libs.plugins.baselineprofile)
 }
 
 android {
@@ -22,14 +24,33 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // La clave de publicacion NO esta en el repo. Se lee de las propiedades de
+    // Gradle del usuario (~/.gradle/gradle.properties):
+    //   promotores.firma.archivo=C:/ruta/promotores-release.jks
+    //   promotores.firma.alias=promotores
+    //   promotores.firma.clave=...
+    // Sin ellas el release se firma con la clave de debug, para que cualquiera
+    // pueda compilar y medir; ese APK no se reparte a los promotores.
+    val archivoDeFirma = providers.gradleProperty("promotores.firma.archivo").orNull
+    val claveDeFirma = providers.gradleProperty("promotores.firma.clave").orNull
+    val firmaDePublicacion = if (archivoDeFirma != null && claveDeFirma != null) {
+        signingConfigs.create("publicacion") {
+            storeFile = file(archivoDeFirma)
+            storePassword = claveDeFirma
+            keyAlias = providers.gradleProperty("promotores.firma.alias").getOrElse("promotores")
+            keyPassword = claveDeFirma
+        }
+    } else {
+        logger.warn("Sin promotores.firma.*: el release se firma con la clave de debug y no sirve para repartir.")
+        null
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Firma de debug mientras no hay clave de publicacion: sin esto
-            // el APK de release no se puede instalar para medir ni probar.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = firmaDePublicacion ?: signingConfigs.getByName("debug")
         }
     }
 
@@ -71,6 +92,11 @@ dependencies {
     implementation(libs.camera.compose)
     implementation(libs.coil.compose)
     debugImplementation(libs.compose.ui.tooling)
+
+    // Instala el perfil base en el primer arranque aunque el APK no llegue
+    // por Play (por cable o por MDM no hay perfiles de la nube).
+    implementation(libs.androidx.profileinstaller)
+    baselineProfile(project(":baselineprofile"))
 
     testImplementation(libs.junit)
 

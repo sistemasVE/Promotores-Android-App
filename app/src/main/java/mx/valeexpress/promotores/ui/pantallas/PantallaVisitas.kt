@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -41,7 +42,8 @@ fun PantallaVisitas(
     modifier: Modifier = Modifier,
     espacioInferior: PaddingValues = PaddingValues(),
 ) {
-    val porDia = visitas.groupBy { it.dia }
+    // Se agrupa cuando cambian las visitas, no en cada recomposicion.
+    val porDia = remember(visitas) { visitas.groupBy { it.dia } }
 
     Column(modifier = modifier) {
         TopAppBar(title = { Text("Visitas") })

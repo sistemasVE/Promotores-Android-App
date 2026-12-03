@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import android.net.Uri
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.delay
+import java.io.File
 import mx.valeexpress.promotores.datos.Buro
 import mx.valeexpress.promotores.datos.EstadoBuro
 import mx.valeexpress.promotores.datos.FaseDeEspera
@@ -98,7 +99,12 @@ fun FlujoBuro(
                     cara = actual.paso,
                     foto = foto,
                     alTomarFoto = { foto = it },
-                    alRepetir = { foto = null },
+                    alRepetir = {
+                        // La foto descartada no se queda en la cache: cada
+                        // intento eran megas que nadie iba a usar.
+                        foto?.path?.let { File(it).delete() }
+                        foto = null
+                    },
                     alConfirmar = {
                         foto = null
                         estado = EstadoBuro.Capturando(

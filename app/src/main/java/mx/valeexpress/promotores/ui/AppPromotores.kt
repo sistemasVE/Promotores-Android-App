@@ -13,12 +13,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -73,7 +73,7 @@ fun AppPromotores(
                     .statusBarsPadding(),
             ) {
                 composable(Destino.CHATS.ruta) {
-                    val chats by repositorio.chats.collectAsState(initial = emptyList())
+                    val chats by repositorio.chats.collectAsStateWithLifecycle()
                     PantallaChats(
                         chats = chats,
                         alAbrirChat = { chat -> navController.navigate(Rutas.conversacion(chat.id)) },
@@ -81,7 +81,7 @@ fun AppPromotores(
                     )
                 }
                 composable(Destino.PROSPECTOS.ruta) {
-                    val prospectos by repositorio.prospectos.collectAsState(initial = emptyList())
+                    val prospectos by repositorio.prospectos.collectAsStateWithLifecycle()
                     PantallaProspectos(
                         prospectos = prospectos,
                         alAbrirProspecto = { navController.navigate(Rutas.perfilProspecto(it.id)) },
@@ -90,7 +90,7 @@ fun AppPromotores(
                     )
                 }
                 composable(Destino.VISITAS.ruta) {
-                    val visitas by repositorio.visitas.collectAsState(initial = emptyList())
+                    val visitas by repositorio.visitas.collectAsStateWithLifecycle()
                     PantallaVisitas(
                         visitas = visitas,
                         alAbrirVisita = { navController.navigate(Rutas.perfilProspecto(it.prospectoId)) },
@@ -98,7 +98,7 @@ fun AppPromotores(
                     )
                 }
                 composable(Destino.PERFIL.ruta) {
-                    val prospectos by repositorio.prospectos.collectAsState(initial = emptyList())
+                    val prospectos by repositorio.prospectos.collectAsStateWithLifecycle()
                     PantallaCuenta(
                         nombre = "Laura Beltran",
                         telefonoVinculado = "+52 667 100 0001",

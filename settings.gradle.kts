@@ -22,3 +22,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "Promotores"
 include(":app")
+// Genera el perfil base de :app y mide arranque y desplazamiento. Es un modulo
+// de pruebas: no entra en el APK. Ver baselineprofile/build.gradle.kts.
+include(":baselineprofile")

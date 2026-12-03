@@ -27,8 +27,85 @@ de solicitudes ni de buró, que eso es otro negocio.
 **Para probar en un telefono, usa el APK de release.** El de debug arranca en
 3766 ms y pesa 20 MB; el de release arranca en 580 ms y pesa 2,2 MB, medido en
 un Android 13 de gama media. La diferencia es R8 y la ausencia de la
-instrumentacion de depuracion, no el codigo. El release se firma con la clave
-de debug mientras no haya clave de publicacion.
+instrumentacion de depuracion, no el codigo.
+
+### Firma del release
+
+El APK que se reparte a los promotores se firma con la clave de publicacion
+(alias `promotores`, RSA 4096, creada el 2026-12-03, SHA-256 del certificado
+`04:09:D8:B7:…:C6:A7:EE`). **No esta en el repo.** Gradle la toma de las
+propiedades del usuario, en `~/.gradle/gradle.properties`:
+
+```properties
+promotores.firma.archivo=C:/ruta/a/promotores-release.jks
+promotores.firma.alias=promotores
+promotores.firma.clave=...
+```
+
+Sin esas propiedades el release sale firmado con la clave de debug: sirve
+para compilar y medir, **no para repartir**, porque Android no deja actualizar
+una app con otra firma. Si se pierde el `.jks` o su clave, no hay forma de
+actualizar la app ya instalada: hay que desinstalarla en cada telefono. Por
+eso el `.jks` y la clave viven respaldados fuera del repo.
+
+Un telefono que trae una version de prueba firmada con la de debug necesita
+`.\scripts\instalar.ps1 -Reinstalar` una vez (borra los datos de la app).
+
+### Instalar por cable o por MDM: compilar despues
+
+Fuera de Play el telefono instala la app **sin compilar** y la interpreta hasta
+que la compila solo, de noche, cargando y sin uso. En el ZTE Z2353 (Android 13,
+4 GB) eso se nota: medido el 3-dic-2026 con el mismo APK,
+
+| | Recien instalada | Compilada con el perfil |
+|---|---|---|
+| Arranque en frio | ~720 ms | ~470 ms |
+| Cuadros con tiron | ~10 % | ~5 % |
+
+Para no esperar a la noche, instala con el script, que instala, deja el perfil
+base y compila:
+
+```powershell
+.\scripts\instalar.ps1
+```
+
+O a mano:
+
+```bash
+adb install -r app/build/outputs/apk/release/app-release.apk
+adb shell cmd package compile -m speed-profile -f mx.valeexpress.promotores
+```
+
+La RAM no es el problema: la app ocupa ~32 MB (PSS) despues de recorrer las
+cuatro pestanas.
+
+### Perfil base
+
+`app/src/release/generated/baselineProfiles/` es la lista de metodos que ART
+compila por adelantado; `profileinstaller` la instala en el primer arranque.
+Con ella, ya compilada, los cuadros con tiron bajan a la mitad frente al APK sin
+perfil propio (9,5 % contra 4,8 % en el Z2353). Lo genera el modulo
+`:baselineprofile` recorriendo la app en un telefono conectado:
+
+```bash
+./gradlew :app:generateReleaseBaselineProfile
+```
+
+Si el plugin no logra instalar el APK de prueba (en el ZTE falla con
+`DELETE_FAILED_INTERNAL_ERROR`), se instala y se corre a mano:
+
+```bash
+./gradlew :baselineprofile:assembleNonMinifiedRelease
+adb install -r -t app/build/outputs/apk/nonMinifiedRelease/app-nonMinifiedRelease.apk
+adb install -r -t baselineprofile/build/outputs/apk/nonMinifiedRelease/baselineprofile-nonMinifiedRelease.apk
+adb shell am instrument -w -e class mx.valeexpress.promotores.baselineprofile.GeneradorDePerfil \
+  -e androidx.benchmark.enabledRules BaselineProfile \
+  mx.valeexpress.promotores.baselineprofile/androidx.test.runner.AndroidJUnitRunner
+# y se baja Android/media/mx.valeexpress.promotores.baselineprofile/GeneradorDePerfil_generar-startup-prof.txt
+# como baseline-prof.txt y startup-prof.txt en esa carpeta
+```
+
+Regenerarlo cuando cambien las pantallas.
 
 Necesita JDK 21 y la plataforma 37.2 del SDK de Android. El wrapper baja
 Gradle 9.9.3 solo.
