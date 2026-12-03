@@ -64,7 +64,7 @@ Somos dos programando. Para que la clave no estorbe:
   ```powershell
   git pull
   .\gradlew.bat assembleRelease
-  .\scripts\instalar.ps1      # un telefono conectado a la vez
+  .\scripts\instalar.ps1      # todos los telefonos conectados a la vez
   ```
 
   Nadie mas compila el APK que se reparte. Una version para promotores
@@ -75,6 +75,13 @@ Somos dos programando. Para que la clave no estorbe:
   `.\scripts\instalar.ps1 -Reinstalar` (o `-Apk` con la ruta del APK de debug),
   que desinstala primero. Hoy la app no guarda datos en el telefono, asi que no
   se pierde nada. Lo mas comodo es que cada quien pruebe en su telefono.
+- **Pruebas de recorrido en un telefono con la version de publicacion:**
+  `connectedDebugAndroidTest` instala el APK de debug y Android lo rechaza
+  por firma. Antes: `adb uninstall mx.valeexpress.promotores`; despues,
+  `.\scripts\instalar.ps1` para dejar otra vez la de publicacion.
+- **Telefonos en el MDM (los S21):** tienen bloqueado el modo desarrollador,
+  asi que no se instala por cable: se sube el APK de release al MDM como app
+  empresarial y se distribuye al dispositivo (no al grupo, si es una prueba).
 - **Si la PC de Hiram no esta disponible:** la clave esta respaldada fuera de
   ella. Quien vaya a repartir pone el `.jks` fuera del repo y agrega las tres
   propiedades de arriba a su `~/.gradle/gradle.properties`.

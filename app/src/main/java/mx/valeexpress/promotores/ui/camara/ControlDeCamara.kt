@@ -102,7 +102,7 @@ class ControlDeCamara internal constructor(
     }
 
     /**
-     * Cierra la camara en cuanto el visor deja de verse.
+     * Cierra la camara en cuanto sale de pantalla quien la pidio.
      *
      * Antes se cerraba solo al salir de toda la ruta de buro: mientras el
      * promotor llenaba los datos y el NIP, el proceso de la camara seguia
@@ -146,9 +146,10 @@ class ControlDeCamara internal constructor(
 /**
  * Crea el control y lo mantiene enlazado al ciclo de vida de la pantalla.
  *
- * La camara esta abierta mientras el visor esta en pantalla y se cierra al
- * salir de ella (revision de la foto, siguiente paso o salir del flujo), no
- * hasta que se destruye la ruta entera.
+ * La camara esta abierta mientras quien la llama esta en pantalla y se cierra
+ * al salir de ella, no hasta que se destruye la ruta entera. PasoCaptura la
+ * pide para todo el paso: abierta durante la revision y entre frente y
+ * reverso, cerrada al pasar a los datos.
  */
 @Composable
 fun recordarControlDeCamara(): ControlDeCamara {
