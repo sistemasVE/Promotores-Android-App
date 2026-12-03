@@ -54,6 +54,15 @@ android {
     }
 
     targetProjectPath = ":app"
+
+    // El mismo build type `pruebas` que :app: el plugin crea sus variantes de
+    // captura por cada build type de la app. Las de `pruebas` abren la app
+    // contra STAGING; las de `release`, contra produccion.
+    buildTypes {
+        create("pruebas") {
+            matchingFallbacks += listOf("release")
+        }
+    }
 }
 
 // El telefono que este conectado. Sin dispositivos administrados por Gradle:

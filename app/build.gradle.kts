@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    // Genera los serializadores de los DTO de la API en compilacion.
+    alias(libs.plugins.kotlin.serialization)
     // Consume el perfil base que genera :baselineprofile.
     alias(libs.plugins.baselineprofile)
 }
@@ -32,6 +34,10 @@ android {
         versionCode = commits
         versionName = "0.1.$commits"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // El nombre bajo el icono vive aqui y no en strings.xml: la variante
+        // de pruebas lo cambia, y un recurso repetido en strings.xml y en el
+        // build no se sabe cual gana sin leer las reglas de fusion.
+        resValue("string", "app_name", "Promotores VE")
     }
 
     // La clave de publicacion NO esta en el repo. Se lee de las propiedades de
@@ -55,12 +61,43 @@ android {
         null
     }
 
+    // EL ORIGEN DEL BACKEND SE FIJA EN EL BUILD, no se elige en la app. Es la
+    // leccion de Coordinadores: un APK que apunta al ambiente equivocado no
+    // falla, entra y trabaja... en el ambiente equivocado. Por eso debug y
+    // pruebas van a staging y solo release toca produccion: si alguien se
+    // equivoca de variante, el error es el inofensivo.
+    val staging = "\"https://api.staging.valeexpress.mx\""
+    val produccion = "\"https://api.valeexpress.mx\""
+
     buildTypes {
+        debug {
+            buildConfigField("String", "API_BASE_URL", staging)
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = firmaDePublicacion ?: signingConfigs.getByName("debug")
+            buildConfigField("String", "API_BASE_URL", produccion)
+        }
+        // EL APK PARA PROBAR CONTRA STAGING: un release de verdad (R8, perfil
+        // base, sin depurador), solo cambia el origen y el id. El de debug no
+        // sirve para juzgar la app: arranca seis veces mas lento.
+        //
+        // `.pruebas` en el id para que conviva en el telefono con la de
+        // produccion, y otro nombre bajo el icono para no confundirlas.
+        //
+        // La firma es la de release: la de publicacion si esta en esta PC, si
+        // no la de debug. Un APK sin firmar no se instala.
+        create("pruebas") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".pruebas"
+            versionNameSuffix = "-pruebas"
+            buildConfigField("String", "API_BASE_URL", staging)
+            resValue("string", "app_name", "Promotores VE pruebas")
+            signingConfig = firmaDePublicacion ?: signingConfigs.getByName("debug")
+            // Las librerias solo publican debug y release: esta toma la de release.
+            matchingFallbacks += listOf("release")
         }
     }
 
@@ -77,6 +114,16 @@ android {
 
     buildFeatures {
         compose = true
+        // Desde AGP 8 no se activa solo, y sin el los buildConfigField de
+        // arriba se ignoran en silencio.
+        buildConfig = true
+        resValues = true
+    }
+
+    testOptions {
+        // Las pruebas de la JVM tocan android.util.Log de paso (la bitacora de
+        // red): que devuelva 0 en vez de lanzar "Method not mocked".
+        unitTests.isReturnDefaultValues = true
     }
 }
 
@@ -103,12 +150,23 @@ dependencies {
     implementation(libs.coil.compose)
     debugImplementation(libs.compose.ui.tooling)
 
+    // La API de ValeExpress: Retrofit + OkHttp + kotlinx.serialization, y el
+    // token en DataStore. Lo mismo que Coordinadores.
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.kotlinx.serialization)
+    implementation(libs.okhttp)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.androidx.datastore.preferences)
+
     // Instala el perfil base en el primer arranque aunque el APK no llegue
     // por Play (por cable o por MDM no hay perfiles de la nube).
     implementation(libs.androidx.profileinstaller)
     baselineProfile(project(":baselineprofile"))
 
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.okhttp.mockwebserver)
 
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.androidx.test.ext.junit)
