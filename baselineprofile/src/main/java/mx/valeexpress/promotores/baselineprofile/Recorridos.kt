@@ -65,6 +65,49 @@ private fun MacrobenchmarkScope.abrirYRegresar(texto: String, esperarA: String) 
     device.waitForIdle()
 }
 
+/**
+ * Desde la lista de prospectos: abre la ficha, entra a la consulta de buro,
+ * acepta el aviso, espera al visor de la camara y sale del flujo.
+ *
+ * Es la pantalla mas pesada de la app (CameraX); sin perfil, la primera vez
+ * que el promotor fotografia una INE es tambien la mas lenta.
+ */
+private fun MacrobenchmarkScope.consultarBuroHastaLaCamara(prospecto: String) {
+    // El permiso se concede por consola: el dialogo del sistema no es de la app
+    // y cambia de texto en cada fabricante.
+    device.executeShellCommand("pm grant $PAQUETE android.permission.CAMERA")
+
+    device.wait(Until.findObject(By.text(prospecto).pkg(PAQUETE)), ESPERA_MS) ?: return
+    device.waitForIdle()
+    device.findObject(By.text(prospecto).pkg(PAQUETE))?.click() ?: return
+    device.wait(Until.hasObject(By.text("Perfil del prospecto").pkg(PAQUETE)), ESPERA_MS)
+
+    // El boton esta al final de la ficha.
+    val consultar = By.text("Consultar buro de credito").pkg(PAQUETE)
+    repeat(6) {
+        if (device.hasObject(consultar)) return@repeat
+        desplazarHaciaAbajo()
+    }
+    device.findObject(consultar)?.click() ?: run { device.pressBack(); return }
+
+    device.wait(Until.findObject(By.checkable(true).pkg(PAQUETE)), ESPERA_MS)?.click()
+    device.findObject(By.text("Continuar").pkg(PAQUETE))?.click()
+    // El obturador se habilita cuando la camara ya enlazo.
+    device.wait(Until.hasObject(By.desc("Tomar la foto").enabled(true).pkg(PAQUETE)), ESPERA_MS)
+    device.waitForIdle()
+
+    device.findObject(By.desc("Salir del flujo").pkg(PAQUETE))?.click()
+    device.wait(Until.hasObject(By.text("Perfil del prospecto").pkg(PAQUETE)), ESPERA_MS)
+    device.pressBack()
+    device.waitForIdle()
+}
+
+private fun MacrobenchmarkScope.desplazarHaciaAbajo() {
+    val x = device.displayWidth / 2
+    device.swipe(x, device.displayHeight * 3 / 5, x, device.displayHeight / 4, 10)
+    device.waitForIdle()
+}
+
 /** La jornada tipica: lo que mas se repite en un dia. */
 internal fun MacrobenchmarkScope.jornadaTipica() {
     abrirYEsperarChats()
@@ -74,6 +117,7 @@ internal fun MacrobenchmarkScope.jornadaTipica() {
     irA("Prospectos")
     desplazar()
     abrirYRegresar("Jose Luis Perez", esperarA = "Perfil del prospecto")
+    consultarBuroHastaLaCamara("Maria Rodriguez")
 
     irA("Visitas")
     desplazar()

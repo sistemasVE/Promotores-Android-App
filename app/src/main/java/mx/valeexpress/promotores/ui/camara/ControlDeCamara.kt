@@ -2,13 +2,18 @@ package mx.valeexpress.promotores.ui.camara
 
 import android.content.Context
 import android.net.Uri
+import android.util.Size
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.resolutionselector.AspectRatioStrategy
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
 import androidx.camera.core.SurfaceRequest
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +40,8 @@ class ControlDeCamara internal constructor(
     private val ejecutor: Executor,
 ) {
     private var captura: ImageCapture? = null
+    private var proveedor: ProcessCameraProvider? = null
+    private var vistaPrevia: Preview? = null
 
     /**
      * La camara ya esta enlazada y puede disparar.
@@ -64,8 +71,25 @@ class ControlDeCamara internal constructor(
         val tomaDeFoto = ImageCapture.Builder()
             // La INE se lee despues con OCR: pesa mas la nitidez que el tamano.
             .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
+            // Pero sin el sensor completo. En el Z2353 eran 4096x3072 y ~5 MB
+            // por foto: memoria al decodificarla para la revision y datos
+            // moviles al subirla. Una credencial de 86 mm que llena el marco
+            // queda en ~1700 px de ancho a 2560x1920, de sobra para el OCR.
+            .setResolutionSelector(
+                ResolutionSelector.Builder()
+                    .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+                    .setResolutionStrategy(
+                        ResolutionStrategy(
+                            RESOLUCION_DE_LA_FOTO,
+                            ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER,
+                        ),
+                    )
+                    .build(),
+            )
             .build()
         captura = tomaDeFoto
+        this.proveedor = proveedor
+        this.vistaPrevia = vistaPrevia
 
         proveedor.unbindAll()
         proveedor.bindToLifecycle(
@@ -75,6 +99,23 @@ class ControlDeCamara internal constructor(
             tomaDeFoto,
         )
         listo = true
+    }
+
+    /**
+     * Cierra la camara en cuanto el visor deja de verse.
+     *
+     * Antes se cerraba solo al salir de toda la ruta de buro: mientras el
+     * promotor llenaba los datos y el NIP, el proceso de la camara seguia
+     * corriendo (54 % de CPU y 122 MB medidos en el Z2353).
+     */
+    internal fun soltar() {
+        listOfNotNull(vistaPrevia, captura).takeIf { it.isNotEmpty() }?.let { casos ->
+            proveedor?.unbind(*casos.toTypedArray())
+        }
+        listo = false
+        peticion = null
+        captura = null
+        vistaPrevia = null
     }
 
     /**
@@ -105,8 +146,9 @@ class ControlDeCamara internal constructor(
 /**
  * Crea el control y lo mantiene enlazado al ciclo de vida de la pantalla.
  *
- * Mientras la pantalla esta viva la camara esta abierta; al salir, CameraX
- * la suelta solo. Sin esto, volver al perfil dejaria la camara ocupada.
+ * La camara esta abierta mientras el visor esta en pantalla y se cierra al
+ * salir de ella (revision de la foto, siguiente paso o salir del flujo), no
+ * hasta que se destruye la ruta entera.
  */
 @Composable
 fun recordarControlDeCamara(): ControlDeCamara {
@@ -115,6 +157,11 @@ fun recordarControlDeCamara(): ControlDeCamara {
     val control = remember(contexto) {
         ControlDeCamara(contexto, ContextCompat.getMainExecutor(contexto))
     }
+    DisposableEffect(control) {
+        onDispose { control.soltar() }
+    }
     LaunchedEffect(control) { control.enlazar(duenoDelCiclo) }
     return control
 }
+
+private val RESOLUCION_DE_LA_FOTO = Size(2560, 1920)

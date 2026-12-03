@@ -41,7 +41,14 @@ que la compila solo, de noche, cargando y sin uso. En el ZTE Z2353 (Android 13,
 | Arranque en frio | ~720 ms | ~470 ms |
 | Cuadros con tiron | ~10 % | ~5 % |
 
-Para no esperar a la noche, despues de instalar:
+Para no esperar a la noche, instala con el script, que instala, deja el perfil
+base y compila:
+
+```powershell
+.\scripts\instalar.ps1
+```
+
+O a mano:
 
 ```bash
 adb install -r app/build/outputs/apk/release/app-release.apk
