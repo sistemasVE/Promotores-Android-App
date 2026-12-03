@@ -51,6 +51,34 @@ eso el `.jks` y la clave viven respaldados fuera del repo.
 Un telefono que trae una version de prueba firmada con la de debug necesita
 `.\scripts\instalar.ps1 -Reinstalar` una vez (borra los datos de la app).
 
+### Quien hace que
+
+Somos dos programando. Para que la clave no estorbe:
+
+- **Desarrollo, pruebas y PRs: cualquiera, sin la clave.** Cada PC compila y
+  prueba con su propia clave de debug. El aviso `Sin promotores.firma.*` es
+  solo informativo; no hay que configurar nada.
+- **Repartir la app a los telefonos de los promotores: solo la PC de Hiram**,
+  que tiene la clave de publicacion. Desde `main` actualizado:
+
+  ```powershell
+  git pull
+  .\gradlew.bat assembleRelease
+  .\scripts\instalar.ps1      # un telefono conectado a la vez
+  ```
+
+  Nadie mas compila el APK que se reparte. Una version para promotores
+  firmada con otra clave no se podria actualizar despues.
+- **Telefono de pruebas compartido:** cada PC firma con una clave de debug
+  distinta, asi que Android rechaza la version del otro
+  (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). Se instala con
+  `.\scripts\instalar.ps1 -Reinstalar` (o `-Apk` con la ruta del APK de debug),
+  que desinstala primero. Hoy la app no guarda datos en el telefono, asi que no
+  se pierde nada. Lo mas comodo es que cada quien pruebe en su telefono.
+- **Si la PC de Hiram no esta disponible:** la clave esta respaldada fuera de
+  ella. Quien vaya a repartir pone el `.jks` fuera del repo y agrega las tres
+  propiedades de arriba a su `~/.gradle/gradle.properties`.
+
 ### Instalar por cable o por MDM: compilar despues
 
 Fuera de Play el telefono instala la app **sin compilar** y la interpreta hasta
