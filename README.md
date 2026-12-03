@@ -30,6 +30,55 @@ un Android 13 de gama media. La diferencia es R8 y la ausencia de la
 instrumentacion de depuracion, no el codigo. El release se firma con la clave
 de debug mientras no haya clave de publicacion.
 
+### Instalar por cable o por MDM: compilar despues
+
+Fuera de Play el telefono instala la app **sin compilar** y la interpreta hasta
+que la compila solo, de noche, cargando y sin uso. En el ZTE Z2353 (Android 13,
+4 GB) eso se nota: medido el 3-dic-2026 con el mismo APK,
+
+| | Recien instalada | Compilada con el perfil |
+|---|---|---|
+| Arranque en frio | ~720 ms | ~470 ms |
+| Cuadros con tiron | ~10 % | ~5 % |
+
+Para no esperar a la noche, despues de instalar:
+
+```bash
+adb install -r app/build/outputs/apk/release/app-release.apk
+adb shell cmd package compile -m speed-profile -f mx.valeexpress.promotores
+```
+
+La RAM no es el problema: la app ocupa ~32 MB (PSS) despues de recorrer las
+cuatro pestanas.
+
+### Perfil base
+
+`app/src/release/generated/baselineProfiles/` es la lista de metodos que ART
+compila por adelantado; `profileinstaller` la instala en el primer arranque.
+Con ella, ya compilada, los cuadros con tiron bajan a la mitad frente al APK sin
+perfil propio (9,5 % contra 4,8 % en el Z2353). Lo genera el modulo
+`:baselineprofile` recorriendo la app en un telefono conectado:
+
+```bash
+./gradlew :app:generateReleaseBaselineProfile
+```
+
+Si el plugin no logra instalar el APK de prueba (en el ZTE falla con
+`DELETE_FAILED_INTERNAL_ERROR`), se instala y se corre a mano:
+
+```bash
+./gradlew :baselineprofile:assembleNonMinifiedRelease
+adb install -r -t app/build/outputs/apk/nonMinifiedRelease/app-nonMinifiedRelease.apk
+adb install -r -t baselineprofile/build/outputs/apk/nonMinifiedRelease/baselineprofile-nonMinifiedRelease.apk
+adb shell am instrument -w -e class mx.valeexpress.promotores.baselineprofile.GeneradorDePerfil \
+  -e androidx.benchmark.enabledRules BaselineProfile \
+  mx.valeexpress.promotores.baselineprofile/androidx.test.runner.AndroidJUnitRunner
+# y se baja Android/media/mx.valeexpress.promotores.baselineprofile/GeneradorDePerfil_generar-startup-prof.txt
+# como baseline-prof.txt y startup-prof.txt en esa carpeta
+```
+
+Regenerarlo cuando cambien las pantallas.
+
 Necesita JDK 21 y la plataforma 37.2 del SDK de Android. El wrapper baja
 Gradle 9.9.3 solo.
 

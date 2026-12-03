@@ -1,7 +1,7 @@
 package mx.valeexpress.promotores.datos
 
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
@@ -12,9 +12,12 @@ import kotlinx.coroutines.flow.asStateFlow
  * [ProspectosDeEjemplo].
  */
 interface RepositorioCrm {
-    val prospectos: Flow<List<Prospecto>>
-    val chats: Flow<List<Chat>>
-    val visitas: Flow<List<Visita>>
+    // StateFlow y no Flow: siempre tiene un valor actual, asi que la pantalla
+    // pinta la lista desde el primer cuadro en vez de pintarla vacia y volver
+    // a componerla un cuadro despues.
+    val prospectos: StateFlow<List<Prospecto>>
+    val chats: StateFlow<List<Chat>>
+    val visitas: StateFlow<List<Visita>>
 
     /** Respuestas de un toque, iguales para todas las conversaciones. */
     val plantillas: List<Plantilla>

@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    // Consume el perfil base que genera :baselineprofile.
+    alias(libs.plugins.baselineprofile)
 }
 
 android {
@@ -71,6 +73,11 @@ dependencies {
     implementation(libs.camera.compose)
     implementation(libs.coil.compose)
     debugImplementation(libs.compose.ui.tooling)
+
+    // Instala el perfil base en el primer arranque aunque el APK no llegue
+    // por Play (por cable o por MDM no hay perfiles de la nube).
+    implementation(libs.androidx.profileinstaller)
+    baselineProfile(project(":baselineprofile"))
 
     testImplementation(libs.junit)
 
