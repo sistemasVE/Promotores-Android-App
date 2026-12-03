@@ -84,4 +84,7 @@ $resultados = foreach ($serie in $listos) {
 
 Write-Host ""
 $resultados | Format-Table -AutoSize -Wrap | Out-String -Width 160 | Write-Host
+# Salida explicita: si no, PowerShell devuelve el codigo del ultimo adb
+# (255 en el ZTE aunque todo saliera bien).
 if ($resultados | Where-Object { $_.Resultado -notlike "OK*" }) { exit 1 }
+exit 0
