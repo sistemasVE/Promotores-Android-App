@@ -34,7 +34,9 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - uses: android-actions/setup-android@v3
+      # Sin android-actions/setup-android: el runner ya trae el SDK (ANDROID_HOME)
+      # con las licencias aceptadas, y esa accion fallaba pidiendo el paquete
+      # "tools", que ya no existe. AGP baja la plataforma 37.2 si falta.
 
       - uses: gradle/actions/setup-gradle@v4
 
