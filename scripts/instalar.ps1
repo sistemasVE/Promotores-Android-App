@@ -10,9 +10,12 @@
 #   .\scripts\instalar.ps1                   # el APK de release ya compilado
 #   .\scripts\instalar.ps1 -Apk ruta\al.apk  # otro APK
 #   .\scripts\instalar.ps1 -Dispositivo SERIE  # si hay varios conectados
+#   .\scripts\instalar.ps1 -Reinstalar       # si el telefono trae la app con
+#                                            # otra firma (borra sus datos)
 param(
     [string]$Apk = "app\build\outputs\apk\release\app-release.apk",
-    [string]$Dispositivo = ""
+    [string]$Dispositivo = "",
+    [switch]$Reinstalar
 )
 
 $ErrorActionPreference = "Stop"
@@ -24,9 +27,24 @@ if (-not (Test-Path $Apk)) {
     Write-Error "No existe $Apk. Compila antes con: .\gradlew.bat assembleRelease"
 }
 
+if ($Reinstalar) {
+    Write-Host "Desinstalando la version anterior (se borran sus datos)..."
+    & adb @adb uninstall $paquete | Out-Null
+}
+
 Write-Host "Instalando $Apk..."
-& adb @adb install -r $Apk
-if ($LASTEXITCODE -ne 0) { Write-Error "adb install fallo (codigo $LASTEXITCODE)." }
+# adb escribe el fallo en stderr; con "Stop" PowerShell cortaria ahi, antes
+# de poder explicar que paso.
+$ErrorActionPreference = "Continue"
+$salida = & adb @adb install -r $Apk 2>&1 | Out-String
+$ErrorActionPreference = "Stop"
+Write-Host $salida.Trim()
+if ($salida -match "INSTALL_FAILED_UPDATE_INCOMPATIBLE") {
+    Write-Error ("El telefono tiene la app firmada con otra clave (por ejemplo, una de prueba " +
+        "con la de debug). Android no deja actualizarla: vuelve a correr con -Reinstalar, " +
+        "que la desinstala primero y borra sus datos.")
+}
+if ($LASTEXITCODE -ne 0 -or $salida -notmatch "Success") { Write-Error "adb install fallo." }
 
 # Un primer arranque para que profileinstaller deje el perfil base en su
 # sitio; la compilacion de abajo lo usa.

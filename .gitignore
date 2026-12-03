@@ -14,3 +14,7 @@ captures/
 *.aab
 *.keystore
 .kotlin/
+
+# Claves de firma: nunca en el repo
+*.jks
+keystore.properties

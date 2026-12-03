@@ -27,8 +27,29 @@ de solicitudes ni de buró, que eso es otro negocio.
 **Para probar en un telefono, usa el APK de release.** El de debug arranca en
 3766 ms y pesa 20 MB; el de release arranca en 580 ms y pesa 2,2 MB, medido en
 un Android 13 de gama media. La diferencia es R8 y la ausencia de la
-instrumentacion de depuracion, no el codigo. El release se firma con la clave
-de debug mientras no haya clave de publicacion.
+instrumentacion de depuracion, no el codigo.
+
+### Firma del release
+
+El APK que se reparte a los promotores se firma con la clave de publicacion
+(alias `promotores`, RSA 4096, creada el 2026-12-03, SHA-256 del certificado
+`04:09:D8:B7:…:C6:A7:EE`). **No esta en el repo.** Gradle la toma de las
+propiedades del usuario, en `~/.gradle/gradle.properties`:
+
+```properties
+promotores.firma.archivo=C:/ruta/a/promotores-release.jks
+promotores.firma.alias=promotores
+promotores.firma.clave=...
+```
+
+Sin esas propiedades el release sale firmado con la clave de debug: sirve
+para compilar y medir, **no para repartir**, porque Android no deja actualizar
+una app con otra firma. Si se pierde el `.jks` o su clave, no hay forma de
+actualizar la app ya instalada: hay que desinstalarla en cada telefono. Por
+eso el `.jks` y la clave viven respaldados fuera del repo.
+
+Un telefono que trae una version de prueba firmada con la de debug necesita
+`.\scripts\instalar.ps1 -Reinstalar` una vez (borra los datos de la app).
 
 ### Instalar por cable o por MDM: compilar despues
 
