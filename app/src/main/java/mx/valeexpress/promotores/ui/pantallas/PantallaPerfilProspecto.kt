@@ -67,7 +67,8 @@ import mx.valeexpress.promotores.ui.theme.LocalAcentos
 fun PantallaPerfilProspecto(
     prospecto: Prospecto,
     alVolver: () -> Unit,
-    alConsultarBuro: () -> Unit,
+    /** Null mientras la consulta de buro no este conectada (fuera de debug). */
+    alConsultarBuro: (() -> Unit)?,
     alAbrirChat: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -187,7 +188,7 @@ private fun AccionRapida(
 }
 
 @Composable
-private fun BloqueAvance(prospecto: Prospecto, alConsultarBuro: () -> Unit) {
+private fun BloqueAvance(prospecto: Prospecto, alConsultarBuro: (() -> Unit)?) {
     Tarjeta(
         titulo = "Avance a distribuidor",
         alDerecha = {
@@ -200,11 +201,15 @@ private fun BloqueAvance(prospecto: Prospecto, alConsultarBuro: () -> Unit) {
     ) {
         Pipeline(actual = prospecto.paso)
         prospecto.queFalta?.let { falta ->
-            FranjaAccion(
-                mensaje = falta,
-                accion = if (prospecto.documentosEntregados == prospecto.documentos.size) "Consultar" else "Pedir",
-                alPulsar = alConsultarBuro,
-            )
+            if (alConsultarBuro != null) {
+                FranjaAccion(
+                    mensaje = falta,
+                    accion = if (prospecto.documentosEntregados == prospecto.documentos.size) "Consultar" else "Pedir",
+                    alPulsar = alConsultarBuro,
+                )
+            } else {
+                TextoDeApoyo(falta)
+            }
         }
     }
 }
@@ -301,7 +306,7 @@ private fun FilaDeDocumento(documento: Documento) {
 }
 
 @Composable
-private fun BloqueBuro(prospecto: Prospecto, alConsultar: () -> Unit) {
+private fun BloqueBuro(prospecto: Prospecto, alConsultar: (() -> Unit)?) {
     val buro = prospecto.buro
     Tarjeta(
         titulo = "Buro de credito",
@@ -325,8 +330,14 @@ private fun BloqueBuro(prospecto: Prospecto, alConsultar: () -> Unit) {
                 )
                 // FALTA CONECTARLO: el flujo de buro sigue siendo la simulacion
                 // de la fase de diseno (no sube la INE ni consulta de verdad).
-                Button(onClick = alConsultar, modifier = Modifier.fillMaxWidth()) {
-                    Text("Consultar buro de credito")
+                // Por eso solo debug lo ofrece; en pruebas y produccion se
+                // dice donde hacerlo mientras tanto.
+                if (alConsultar != null) {
+                    Button(onClick = alConsultar, modifier = Modifier.fillMaxWidth()) {
+                        Text("Consultar buro de credito")
+                    }
+                } else {
+                    TextoDeApoyo("La consulta desde la app llega en la siguiente version. Por ahora se hace en el portal de promotores.")
                 }
             }
             is Buro.EnConsulta -> TextoDeApoyo("Mesa de credito esta revisando el buro. El resultado aparece aqui.")

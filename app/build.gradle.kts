@@ -70,8 +70,13 @@ android {
     val produccion = "\"https://api.valeexpress.mx\""
 
     buildTypes {
+        // BURO_SIMULADO: la consulta de buro sigue siendo la simulacion del
+        // diseno (termina en un "Aprobado" inventado). Solo debug la ensena,
+        // para las pruebas de recorrido; en pruebas y produccion el boton no
+        // aparece hasta conectarla a /api/legal/*.
         debug {
             buildConfigField("String", "API_BASE_URL", staging)
+            buildConfigField("boolean", "BURO_SIMULADO", "true")
         }
         release {
             isMinifyEnabled = true
@@ -79,6 +84,7 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = firmaDePublicacion ?: signingConfigs.getByName("debug")
             buildConfigField("String", "API_BASE_URL", produccion)
+            buildConfigField("boolean", "BURO_SIMULADO", "false")
         }
         // EL APK PARA PROBAR CONTRA STAGING: un release de verdad (R8, perfil
         // base, sin depurador), solo cambia el origen y el id. El de debug no

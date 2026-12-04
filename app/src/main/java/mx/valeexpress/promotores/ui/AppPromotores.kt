@@ -1,6 +1,7 @@
 package mx.valeexpress.promotores.ui
 
 import androidx.compose.foundation.layout.Box
+import mx.valeexpress.promotores.BuildConfig
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -168,7 +169,13 @@ fun AppPromotores(
                         prospecto != null -> PantallaPerfilProspecto(
                             prospecto = prospecto,
                             alVolver = { navController.popBackStack() },
-                            alConsultarBuro = { navController.navigate(Rutas.buro(prospecto.id)) },
+                            // Sin conectar todavia: fuera de debug no se ofrece,
+                            // para no ensenar un resultado de buro inventado.
+                            alConsultarBuro = if (BuildConfig.BURO_SIMULADO) {
+                                { navController.navigate(Rutas.buro(prospecto.id)) }
+                            } else {
+                                null
+                            },
                             alAbrirChat = { abrirChatDe(prospecto.id, repositorio, navController) },
                         )
                         carga is EstadoDeCarga.Cargando -> Cargando()
