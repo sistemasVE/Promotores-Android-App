@@ -5,6 +5,9 @@ package mx.valeexpress.promotores.datos
  *
  * [prospectoId] es nulo cuando el numero escribio pero todavia no esta dado
  * de alta: esa es justo la fila que ofrece guardarlo.
+ *
+ * [ventanaAbierta] es la ventana de 24 h de WhatsApp: cerrada, el texto libre
+ * rebota y solo pasa una plantilla oficial, que la app todavia no manda.
  */
 data class Chat(
     val id: String,
@@ -16,6 +19,7 @@ data class Chat(
     val etapa: String?,
     val seguimiento: Seguimiento,
     val prospectoId: String?,
+    val ventanaAbierta: Boolean = true,
 )
 
 internal object ChatsDeEjemplo {

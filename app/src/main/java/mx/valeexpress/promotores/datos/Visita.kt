@@ -9,13 +9,16 @@ enum class EstadoVisita(val etiqueta: String, val seguimiento: Seguimiento) {
 
 data class Visita(
     val id: String,
-    val prospectoId: String,
+    /** La solicitud de la visita. Nula en una visita que no cuelga de un prospecto. */
+    val prospectoId: String?,
     val nombre: String,
     val iniciales: String,
     val dia: String,
     val hora: String,
     val direccion: String,
     val estado: EstadoVisita,
+    /** Cuando es, para ordenarlas. Nulo en los datos de ejemplo, que ya vienen en orden. */
+    val momento: java.time.Instant? = null,
 )
 
 internal object VisitasDeEjemplo {

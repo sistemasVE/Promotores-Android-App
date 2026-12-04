@@ -1,6 +1,18 @@
 package mx.valeexpress.promotores.ui.pantallas
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.launch
+import mx.valeexpress.promotores.datos.EstadoDeCarga
+import mx.valeexpress.promotores.datos.ResultadoDeEnvio
+import mx.valeexpress.promotores.ui.componentes.FranjaAccion
+import mx.valeexpress.promotores.ui.componentes.PantallaDeError
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -61,8 +73,35 @@ fun PantallaConversacion(
     alVolver: () -> Unit,
     alVerFicha: () -> Unit,
     modifier: Modifier = Modifier,
+    carga: EstadoDeCarga = EstadoDeCarga.Listo,
+    ventanaAbierta: Boolean = true,
+    alReintentar: () -> Unit = {},
+    alEnviar: suspend (String) -> ResultadoDeEnvio = { ResultadoDeEnvio.Enviado },
 ) {
-    var borrador by remember { mutableStateOf("") }
+    var borrador by rememberSaveable { mutableStateOf("") }
+    var errorDeEnvio by remember { mutableStateOf<String?>(null) }
+    val alcance = rememberCoroutineScope()
+    val lista = rememberLazyListState()
+
+    // Al abrir y con cada mensaje nuevo, lo ultimo a la vista: es lo que se
+    // contesta.
+    LaunchedEffect(mensajes.size) {
+        if (mensajes.isNotEmpty()) lista.scrollToItem(mensajes.lastIndex)
+    }
+
+    fun enviar(texto: String) {
+        if (texto.isBlank()) return
+        borrador = ""
+        errorDeEnvio = null
+        alcance.launch {
+            val resultado = alEnviar(texto)
+            if (resultado is ResultadoDeEnvio.NoSalio) {
+                // Lo escrito no se pierde: vuelve al campo para reintentar.
+                if (borrador.isEmpty()) borrador = texto
+                errorDeEnvio = resultado.mensaje
+            }
+        }
+    }
 
     Column(modifier = modifier) {
         TopAppBar(
@@ -92,49 +131,109 @@ fun PantallaConversacion(
 
         prospecto?.let { FranjaDeExpediente(it, alVerFicha) }
 
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(Espacio.l),
-            verticalArrangement = Arrangement.spacedBy(Espacio.s),
-        ) {
-            items(mensajes, key = { it.id }) { mensaje -> Burbuja(mensaje) }
+        Box(modifier = Modifier.weight(1f)) {
+            when {
+                mensajes.isNotEmpty() -> Column {
+                    if (carga is EstadoDeCarga.ConError) {
+                        FranjaAccion(
+                            mensaje = carga.mensaje,
+                            accion = "Reintentar",
+                            alPulsar = alReintentar,
+                            modifier = Modifier.padding(horizontal = Espacio.l, vertical = Espacio.xs),
+                        )
+                    }
+                    LazyColumn(
+                        state = lista,
+                        contentPadding = PaddingValues(Espacio.l),
+                        verticalArrangement = Arrangement.spacedBy(Espacio.s),
+                    ) {
+                        items(mensajes, key = { it.id }) { mensaje -> Burbuja(mensaje) }
+                    }
+                }
+                // Un solo dato que esperar: indicador circular, no esqueletos.
+                carga is EstadoDeCarga.Cargando ->
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                carga is EstadoDeCarga.ConError -> PantallaDeError(carga.mensaje, alReintentar)
+                else -> Text(
+                    text = "Todavia no hay mensajes con $nombre.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .padding(Espacio.xl),
+                )
+            }
         }
 
-        PlantillasRapidas(plantillas) { borrador = it.texto }
+        // Las plantillas se esconden si no hay (el backend no tiene para el
+        // promotor) y cuando ya se esta escribiendo, como pide DESIGN.md.
+        if (plantillas.isNotEmpty() && borrador.isEmpty() && ventanaAbierta) {
+            PlantillasRapidas(plantillas) { borrador = it.texto }
+        }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .imePadding()
-                .padding(horizontal = Espacio.l, vertical = Espacio.s),
-            horizontalArrangement = Arrangement.spacedBy(Espacio.s),
-            verticalAlignment = Alignment.Bottom,
-        ) {
-            OutlinedTextField(
-                value = borrador,
-                onValueChange = { borrador = it },
-                placeholder = { Text("Mensaje") },
-                shape = RoundedCornerShape(percent = 50),
-                modifier = Modifier.weight(1f),
-                maxLines = 4,
+        errorDeEnvio?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = Espacio.l, vertical = Espacio.xs),
             )
-            Surface(
-                onClick = { borrador = "" },
-                shape = RoundedCornerShape(percent = 50),
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(56.dp),
+        }
+
+        if (!ventanaAbierta) {
+            // Fuera de la ventana de 24 h de WhatsApp el texto libre rebota, y
+            // las plantillas oficiales todavia no se mandan desde la app.
+            Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                Text(
+                    text = "Pasaron mas de 24 horas desde su ultimo mensaje. WhatsApp no deja escribirle " +
+                        "hasta que el prospecto vuelva a escribir.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = Espacio.l, vertical = Espacio.m),
+                )
+            }
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .imePadding()
+                    .padding(horizontal = Espacio.l, vertical = Espacio.s),
+                horizontalArrangement = Arrangement.spacedBy(Espacio.s),
+                verticalAlignment = Alignment.Bottom,
             ) {
-                Row(
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
+                OutlinedTextField(
+                    value = borrador,
+                    onValueChange = {
+                        borrador = it
+                        errorDeEnvio = null
+                    },
+                    placeholder = { Text("Mensaje") },
+                    shape = RoundedCornerShape(percent = 50),
+                    modifier = Modifier.weight(1f),
+                    maxLines = 4,
+                )
+                Surface(
+                    onClick = { enviar(borrador) },
+                    enabled = borrador.isNotBlank(),
+                    shape = RoundedCornerShape(percent = 50),
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(56.dp),
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.Send,
-                        contentDescription = "Enviar",
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(22.dp),
-                    )
+                    Row(
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.Send,
+                            contentDescription = "Enviar",
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
                 }
             }
         }

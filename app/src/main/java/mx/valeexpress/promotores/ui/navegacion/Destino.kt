@@ -1,5 +1,6 @@
 package mx.valeexpress.promotores.ui.navegacion
 
+import android.net.Uri
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.outlined.Chat as ChatContorno
@@ -32,13 +33,18 @@ enum class Destino(
     PERFIL("perfil", "Perfil", Icons.Filled.AccountCircle, Icons.Outlined.AccountCircle),
 }
 
-/** Rutas que no viven en la barra. */
+/**
+ * Rutas que no viven en la barra.
+ *
+ * Los ids van escapados: el de un chat sin prospecto es `tel:<digitos>`, y
+ * Navigation los devuelve ya decodificados en los argumentos.
+ */
 object Rutas {
     const val CONVERSACION = "conversacion/{chatId}"
     const val PERFIL_PROSPECTO = "prospecto/{prospectoId}"
     const val BURO = "buro/{prospectoId}"
 
-    fun conversacion(chatId: String) = "conversacion/$chatId"
-    fun perfilProspecto(prospectoId: String) = "prospecto/$prospectoId"
-    fun buro(prospectoId: String) = "buro/$prospectoId"
+    fun conversacion(chatId: String) = "conversacion/${Uri.encode(chatId)}"
+    fun perfilProspecto(prospectoId: String) = "prospecto/${Uri.encode(prospectoId)}"
+    fun buro(prospectoId: String) = "buro/${Uri.encode(prospectoId)}"
 }

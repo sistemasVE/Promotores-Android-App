@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import mx.valeexpress.promotores.datos.Prospecto
+import mx.valeexpress.promotores.datos.oSinCapturar
 import mx.valeexpress.promotores.ui.Espacio
 import mx.valeexpress.promotores.ui.componentes.CampoDeFicha
 import mx.valeexpress.promotores.ui.componentes.Casilla
@@ -56,9 +57,9 @@ fun PasoDatos(
     modifier: Modifier = Modifier,
 ) {
     var codigoPostal by remember { mutableStateOf("80145") }
-    var colonia by remember { mutableStateOf(prospecto.domicilio.colonia) }
-    var calle by remember { mutableStateOf(prospecto.domicilio.calle) }
-    var numero by remember { mutableStateOf(prospecto.domicilio.numero) }
+    var colonia by remember { mutableStateOf(prospecto.domicilio?.colonia.orEmpty()) }
+    var calle by remember { mutableStateOf(prospecto.domicilio?.calle.orEmpty()) }
+    var numero by remember { mutableStateOf(prospecto.domicilio?.numero.orEmpty()) }
     var telefono by remember { mutableStateOf(prospecto.telefono) }
     var aceptaTerminos by remember { mutableStateOf(false) }
     var autorizaBuro by remember { mutableStateOf(false) }
@@ -77,7 +78,7 @@ fun PasoDatos(
                     CampoDeLaIne("Apellido paterno", prospecto.apellidoPaterno, Modifier.weight(1f))
                     CampoDeLaIne("Apellido materno", prospecto.apellidoMaterno, Modifier.weight(1f))
                 }
-                CampoDeLaIne("CURP", prospecto.curp)
+                CampoDeLaIne("CURP", prospecto.curp.oSinCapturar())
             }
 
             Tarjeta(titulo = "Domicilio") {

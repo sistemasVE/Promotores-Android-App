@@ -18,6 +18,8 @@ data class Mensaje(
     val texto: String,
     val hora: String,
     val leido: Boolean = false,
+    /** Saliente que todavia no confirma el servidor: lleva el reloj y no la palomita. */
+    val pendiente: Boolean = false,
 )
 
 /** Respuesta de un toque, para no teclear lo mismo cada dia. */

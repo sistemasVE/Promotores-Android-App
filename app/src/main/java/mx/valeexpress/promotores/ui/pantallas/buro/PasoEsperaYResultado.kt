@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import mx.valeexpress.promotores.datos.Buro
 import mx.valeexpress.promotores.datos.FaseDeEspera
+import mx.valeexpress.promotores.datos.oSinCapturar
 import mx.valeexpress.promotores.ui.Espacio
 import mx.valeexpress.promotores.ui.componentes.ParDeCampos
 import mx.valeexpress.promotores.ui.componentes.Tarjeta
@@ -147,9 +148,9 @@ fun PasoResultado(
 
         Tarjeta {
             when (resultado) {
-                is Buro.Aprobado -> ParDeCampos("Folio" to resultado.folio, "Fecha" to resultado.fecha)
-                is Buro.Rechazado -> ParDeCampos("Folio" to resultado.folio, "Fecha" to resultado.fecha)
-                is Buro.SinConsultar -> Unit
+                is Buro.Aprobado -> ParDeCampos("Folio" to resultado.folio.oSinCapturar(), "Fecha" to resultado.fecha.oSinCapturar())
+                is Buro.Rechazado -> ParDeCampos("Folio" to resultado.folio.oSinCapturar(), "Fecha" to resultado.fecha.oSinCapturar())
+                is Buro.SinConsultar, is Buro.EnConsulta -> Unit
             }
         }
 
@@ -157,9 +158,9 @@ fun PasoResultado(
             text = when (resultado) {
                 is Buro.Aprobado -> "$nombre pasa a contrato. Agenda la visita para firmarlo."
                 is Buro.Rechazado ->
-                    "El historial no alcanza por ahora. Se puede volver a consultar " +
-                        "dentro de ${resultado.mesesParaReintentar} meses."
-                is Buro.SinConsultar -> ""
+                    "El historial no alcanza por ahora." +
+                        resultado.mesesParaReintentar?.let { " Se puede volver a consultar dentro de $it meses." }.orEmpty()
+                is Buro.SinConsultar, is Buro.EnConsulta -> ""
             },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
