@@ -47,7 +47,7 @@ class MedicionDeRendimiento {
         startupMode = StartupMode.COLD,
         iterations = 10,
     ) {
-        abrirYEsperarChats()
+        abrirYEsperarPrimeraPantalla()
     }
 
     private fun jornada(modo: CompilationMode) = regla.measureRepeated(

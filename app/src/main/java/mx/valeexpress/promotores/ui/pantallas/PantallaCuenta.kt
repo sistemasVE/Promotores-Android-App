@@ -14,23 +14,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import mx.valeexpress.promotores.datos.inicialesDe
 import mx.valeexpress.promotores.ui.Espacio
 import mx.valeexpress.promotores.ui.componentes.Avatar
 import mx.valeexpress.promotores.ui.componentes.TamanoAvatar
@@ -47,13 +43,13 @@ import mx.valeexpress.promotores.ui.theme.LocalAcentos
 @Composable
 fun PantallaCuenta(
     nombre: String,
-    telefonoVinculado: String?,
+    telefono: String?,
     cerradosDelMes: Int,
     enProceso: Int,
     modifier: Modifier = Modifier,
+    correo: String? = null,
+    alCerrarSesion: () -> Unit = {},
 ) {
-    var notificaciones by remember { mutableStateOf(true) }
-
     Column(modifier = modifier) {
         TopAppBar(title = { Text("Perfil") })
         Column(
@@ -77,8 +73,7 @@ fun PantallaCuenta(
                 verticalArrangement = Arrangement.spacedBy(Espacio.s),
             ) {
                 Avatar(
-                    iniciales = nombre.split(' ').mapNotNull { it.firstOrNull() }.take(2)
-                        .joinToString("") { it.uppercase() },
+                    iniciales = inicialesDe(nombre),
                     tamano = TamanoAvatar.PERFIL,
                 )
                 Text(
@@ -103,39 +98,29 @@ fun PantallaCuenta(
                 }
             }
 
-            Tarjeta(titulo = "WhatsApp") {
-                FilaDeAjuste(
-                    icono = Icons.Outlined.Link,
-                    titulo = telefonoVinculado ?: "Sin vincular",
-                    detalle = if (telefonoVinculado != null) "Numero vinculado" else "Vincula tu numero para recibir los chats",
-                )
+            // El telefono y el correo de la cuenta en ValeExpress. No es un
+            // WhatsApp vinculado: el backend no tiene vinculacion para el
+            // promotor, y lo que no hay no se pinta.
+            if (telefono != null || correo != null) {
+                Tarjeta(titulo = "Tu cuenta") {
+                    telefono?.let {
+                        FilaDeAjuste(icono = Icons.Outlined.Phone, titulo = it, detalle = "Telefono de tu cuenta")
+                    }
+                    correo?.let {
+                        FilaDeAjuste(icono = Icons.Outlined.Email, titulo = it, detalle = "Correo con el que entras")
+                    }
+                }
             }
 
+            // Sin el interruptor de "avisarme de mensajes nuevos": el backend
+            // no manda avisos al promotor y un interruptor que no hace nada
+            // es peor que no tenerlo.
             Tarjeta(titulo = "Ajustes") {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(Espacio.m),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Notifications,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Text(
-                        text = "Avisarme de mensajes nuevos",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Switch(checked = notificaciones, onCheckedChange = { notificaciones = it })
-                }
                 FilaDeAjuste(
                     icono = Icons.AutoMirrored.Outlined.Logout,
                     titulo = "Cerrar sesion",
                     detalle = null,
-                    alPulsar = { },
+                    alPulsar = alCerrarSesion,
                 )
             }
         }

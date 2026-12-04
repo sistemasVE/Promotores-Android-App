@@ -82,7 +82,7 @@ class RecorridoDeLaAppTest {
     fun desde_un_chat_se_llega_al_perfil_del_prospecto() {
         abrePerfilDeMaria()
         compose.onNodeWithText("Perfil del prospecto").assertIsDisplayed()
-        compose.onNodeWithText(ProspectosDeEjemplo.maria.curp).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(checkNotNull(ProspectosDeEjemplo.maria.curp)).performScrollTo().assertIsDisplayed()
     }
     @Test
     fun el_perfil_muestra_el_avance_y_lo_que_falta() {

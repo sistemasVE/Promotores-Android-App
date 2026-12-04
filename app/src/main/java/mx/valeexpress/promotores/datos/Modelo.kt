@@ -46,16 +46,25 @@ enum class TipoDocumento(val etiqueta: String, val falta: String) {
 
 data class Documento(val tipo: TipoDocumento, val entregado: Boolean)
 
-/** Resultado de la consulta al buro. */
+/**
+ * Resultado de la consulta al buro.
+ *
+ * Folio y fecha son opcionales: la lista de prospectos del backend dice en
+ * que quedo el buro (por el estado de la solicitud) pero no trae el folio ni
+ * la fecha de la consulta, y un dato que no llega no se inventa.
+ */
 sealed interface Buro {
     data object SinConsultar : Buro
 
-    data class Aprobado(val folio: String, val fecha: String) : Buro
+    /** Ya se mando a consultar y mesa todavia no da el dictamen. */
+    data object EnConsulta : Buro
+
+    data class Aprobado(val folio: String? = null, val fecha: String? = null) : Buro
 
     data class Rechazado(
-        val folio: String,
-        val fecha: String,
-        val mesesParaReintentar: Int,
+        val folio: String? = null,
+        val fecha: String? = null,
+        val mesesParaReintentar: Int? = null,
     ) : Buro
 }
 
@@ -66,20 +75,34 @@ data class Domicilio(
     val ciudad: String,
     val estado: String,
 ) {
-    /** Una linea, como se lee en la ficha. */
-    override fun toString(): String = "$calle $numero, Col. $colonia, $ciudad, $estado"
+    /** Una linea, como se lee en la ficha. Lo que no esta capturado no deja comas sueltas. */
+    override fun toString(): String = listOf(
+        "$calle $numero".trim(),
+        colonia.takeIf { it.isNotBlank() }?.let { "Col. $it" }.orEmpty(),
+        ciudad,
+        estado,
+    ).filter { it.isNotBlank() }.joinToString(", ")
 }
 
+/**
+ * Un prospecto a distribuidor.
+ *
+ * Con el backend, [id] es el id de la solicitud (application) y no el del
+ * prospecto: es lo que cruza con los chats y con las visitas. Fecha de
+ * nacimiento, sexo, CURP y domicilio son opcionales porque la lista no los
+ * trae (llegan con el detalle) y porque un prospecto recien dado de alta
+ * todavia no los tiene.
+ */
 data class Prospecto(
     val id: String,
     val nombres: String,
     val apellidoPaterno: String,
     val apellidoMaterno: String,
     val telefono: String,
-    val fechaNacimiento: String,
-    val sexo: String,
-    val curp: String,
-    val domicilio: Domicilio,
+    val fechaNacimiento: String?,
+    val sexo: String?,
+    val curp: String?,
+    val domicilio: Domicilio?,
     val paso: PasoEmbudo,
     val seguimiento: Seguimiento,
     val etapa: String,
@@ -87,6 +110,14 @@ data class Prospecto(
     val buro: Buro,
     val proximaVisita: String? = null,
     val notas: String? = null,
+    /**
+     * La siguiente accion tal como la dice el estado del backend ("Esperando
+     * el dictamen de mesa"). Nula en los datos de ejemplo, donde la deduce
+     * [queSigue] por el paso.
+     */
+    val siguiente: String? = null,
+    /** Ultimo cambio de la solicitud. Con el se cuentan los cerrados del mes. */
+    val actualizado: java.time.Instant? = null,
 ) {
     /**
      * Nombre corto: el primero de pila y el apellido paterno. Es como lo
@@ -133,7 +164,7 @@ data class Prospecto(
      * mismo en la misma tarjeta no informa de nada.
      */
     val queSigue: String
-        get() = queFalta ?: when (paso) {
+        get() = queFalta ?: siguiente ?: when (paso) {
             PasoEmbudo.CONTACTO -> "Escribirle por primera vez"
             PasoEmbudo.INE -> "Pedir la INE"
             PasoEmbudo.BURO -> "Consultar el buro"

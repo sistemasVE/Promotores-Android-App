@@ -24,7 +24,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.outlined.Group
+import mx.valeexpress.promotores.datos.EstadoDeCarga
 import mx.valeexpress.promotores.datos.PasoEmbudo
+import mx.valeexpress.promotores.ui.componentes.ContenidoConCarga
+import mx.valeexpress.promotores.ui.componentes.PantallaVacia
 import mx.valeexpress.promotores.datos.Prospecto
 import mx.valeexpress.promotores.ui.Espacio
 import mx.valeexpress.promotores.ui.componentes.Avatar
@@ -48,6 +52,8 @@ fun PantallaProspectos(
     alAbrirProspecto: (Prospecto) -> Unit,
     alAbrirChat: (Prospecto) -> Unit,
     modifier: Modifier = Modifier,
+    carga: EstadoDeCarga = EstadoDeCarga.Listo,
+    alRecargar: () -> Unit = {},
     espacioInferior: PaddingValues = PaddingValues(),
 ) {
     Column(modifier = modifier) {
@@ -59,19 +65,31 @@ fun PantallaProspectos(
                 }
             },
         )
-        LazyColumn(
-            // La prueba de recorrido necesita desplazar la lista: en un
-            // telefono de 360dp solo caben dos tarjetas y media.
-            modifier = Modifier.testTag(TAG_LISTA_PROSPECTOS),
-            contentPadding = contenidoDeLista(espacioInferior.calculateBottomPadding()),
-            verticalArrangement = Arrangement.spacedBy(Espacio.m),
-        ) {
-            items(prospectos, key = { it.id }) { prospecto ->
-                TarjetaDeProspecto(
-                    prospecto = prospecto,
-                    alAbrir = { alAbrirProspecto(prospecto) },
-                    alAbrirChat = { alAbrirChat(prospecto) },
+        ContenidoConCarga(
+            carga = carga,
+            hayDatos = prospectos.isNotEmpty(),
+            alRecargar = alRecargar,
+            vacio = {
+                PantallaVacia(
+                    icono = Icons.Outlined.Group,
+                    mensaje = "Cuando des de alta a un prospecto, aqui vas a ver que le falta para ser distribuidor.",
                 )
+            },
+        ) {
+            LazyColumn(
+                // La prueba de recorrido necesita desplazar la lista: en un
+                // telefono de 360dp solo caben dos tarjetas y media.
+                modifier = Modifier.testTag(TAG_LISTA_PROSPECTOS),
+                contentPadding = contenidoDeLista(espacioInferior.calculateBottomPadding()),
+                verticalArrangement = Arrangement.spacedBy(Espacio.m),
+            ) {
+                items(prospectos, key = { it.id }) { prospecto ->
+                    TarjetaDeProspecto(
+                        prospecto = prospecto,
+                        alAbrir = { alAbrirProspecto(prospecto) },
+                        alAbrirChat = { alAbrirChat(prospecto) },
+                    )
+                }
             }
         }
     }

@@ -55,8 +55,10 @@ fun FlujoBuro(
     var fase by remember { mutableStateOf(FaseDeEspera.ENVIANDO) }
     var viendoTerminos by remember { mutableStateOf(false) }
 
-    // La espera avanza sola. Cuando haya backend, lo que cambia es de donde
-    // sale el resultado, no la forma de esta pantalla.
+    // SIMULACION, TODAVIA SIN CONECTAR AL BACKEND (fase 1 de la conexion):
+    // la INE no se sube, el NIP no se manda y el dictamen de abajo es fijo.
+    // La espera avanza sola. Cuando se conecte, lo que cambia es de donde sale
+    // el resultado, no la forma de esta pantalla.
     LaunchedEffect(estado) {
         if (estado !is EstadoBuro.Consultando) return@LaunchedEffect
         FaseDeEspera.entries.forEach { siguiente ->

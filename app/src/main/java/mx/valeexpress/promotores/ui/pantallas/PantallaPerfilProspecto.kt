@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import mx.valeexpress.promotores.datos.Buro
 import mx.valeexpress.promotores.datos.Documento
+import mx.valeexpress.promotores.datos.oSinCapturar
 import mx.valeexpress.promotores.datos.PasoEmbudo
 import mx.valeexpress.promotores.datos.Prospecto
 import mx.valeexpress.promotores.datos.Seguimiento
@@ -66,7 +67,8 @@ import mx.valeexpress.promotores.ui.theme.LocalAcentos
 fun PantallaPerfilProspecto(
     prospecto: Prospecto,
     alVolver: () -> Unit,
-    alConsultarBuro: () -> Unit,
+    /** Null mientras la consulta de buro no este conectada (fuera de debug). */
+    alConsultarBuro: (() -> Unit)?,
     alAbrirChat: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -121,7 +123,7 @@ private fun Encabezado(prospecto: Prospecto) {
             color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
-            text = prospecto.telefono,
+            text = prospecto.telefono.ifBlank { "Sin telefono" },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -186,7 +188,7 @@ private fun AccionRapida(
 }
 
 @Composable
-private fun BloqueAvance(prospecto: Prospecto, alConsultarBuro: () -> Unit) {
+private fun BloqueAvance(prospecto: Prospecto, alConsultarBuro: (() -> Unit)?) {
     Tarjeta(
         titulo = "Avance a distribuidor",
         alDerecha = {
@@ -199,11 +201,15 @@ private fun BloqueAvance(prospecto: Prospecto, alConsultarBuro: () -> Unit) {
     ) {
         Pipeline(actual = prospecto.paso)
         prospecto.queFalta?.let { falta ->
-            FranjaAccion(
-                mensaje = falta,
-                accion = if (prospecto.documentosEntregados == prospecto.documentos.size) "Consultar" else "Pedir",
-                alPulsar = alConsultarBuro,
-            )
+            if (alConsultarBuro != null) {
+                FranjaAccion(
+                    mensaje = falta,
+                    accion = if (prospecto.documentosEntregados == prospecto.documentos.size) "Consultar" else "Pedir",
+                    alPulsar = alConsultarBuro,
+                )
+            } else {
+                TextoDeApoyo(falta)
+            }
         }
     }
 }
@@ -226,14 +232,14 @@ private fun BloqueDatos(prospecto: Prospecto) {
             "Apellido paterno" to prospecto.apellidoPaterno,
         )
         ParDeCampos(
-            "Apellido materno" to prospecto.apellidoMaterno,
-            "Fecha de nacimiento" to prospecto.fechaNacimiento,
+            "Apellido materno" to prospecto.apellidoMaterno.oSinCapturar(),
+            "Fecha de nacimiento" to prospecto.fechaNacimiento.oSinCapturar(),
         )
         ParDeCampos(
-            "Sexo" to prospecto.sexo,
-            "CURP" to prospecto.curp,
+            "Sexo" to prospecto.sexo.oSinCapturar(),
+            "CURP" to prospecto.curp.oSinCapturar(),
         )
-        CampoDeFicha("Domicilio", prospecto.domicilio.toString())
+        CampoDeFicha("Domicilio", prospecto.domicilio?.toString().oSinCapturar())
     }
 }
 
@@ -300,13 +306,14 @@ private fun FilaDeDocumento(documento: Documento) {
 }
 
 @Composable
-private fun BloqueBuro(prospecto: Prospecto, alConsultar: () -> Unit) {
+private fun BloqueBuro(prospecto: Prospecto, alConsultar: (() -> Unit)?) {
     val buro = prospecto.buro
     Tarjeta(
         titulo = "Buro de credito",
         alDerecha = {
             val (etiqueta, seguimiento) = when (buro) {
                 is Buro.SinConsultar -> "Sin consultar" to Seguimiento.SIN_AVANCE
+                is Buro.EnConsulta -> "En consulta" to Seguimiento.ESPERA_A_OTRO
                 is Buro.Aprobado -> "Aprobado" to Seguimiento.CERRADO
                 is Buro.Rechazado -> "Rechazado" to Seguimiento.SIN_AVANCE
             }
@@ -321,23 +328,47 @@ private fun BloqueBuro(prospecto: Prospecto, alConsultar: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Button(onClick = alConsultar, modifier = Modifier.fillMaxWidth()) {
-                    Text("Consultar buro de credito")
+                // FALTA CONECTARLO: el flujo de buro sigue siendo la simulacion
+                // de la fase de diseno (no sube la INE ni consulta de verdad).
+                // Por eso solo debug lo ofrece; en pruebas y produccion se
+                // dice donde hacerlo mientras tanto.
+                if (alConsultar != null) {
+                    Button(onClick = alConsultar, modifier = Modifier.fillMaxWidth()) {
+                        Text("Consultar buro de credito")
+                    }
+                } else {
+                    TextoDeApoyo("La consulta desde la app llega en la siguiente version. Por ahora se hace en el portal de promotores.")
                 }
             }
-            is Buro.Aprobado -> {
-                ParDeCampos("Folio" to buro.folio, "Fecha" to buro.fecha)
-            }
+            is Buro.EnConsulta -> TextoDeApoyo("Mesa de credito esta revisando el buro. El resultado aparece aqui.")
+            is Buro.Aprobado -> FolioYFecha(buro.folio, buro.fecha)
             is Buro.Rechazado -> {
-                ParDeCampos("Folio" to buro.folio, "Fecha" to buro.fecha)
-                Text(
-                    text = "Se puede volver a consultar dentro de ${buro.mesesParaReintentar} meses.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                FolioYFecha(buro.folio, buro.fecha)
+                TextoDeApoyo(
+                    buro.mesesParaReintentar
+                        ?.let { "Se puede volver a consultar dentro de $it meses." }
+                        ?: "El historial no alcanzo esta vez.",
                 )
             }
         }
     }
+}
+
+/** Folio y fecha solo si se conocen: la lista del backend no los trae. */
+@Composable
+private fun FolioYFecha(folio: String?, fecha: String?) {
+    if (folio != null || fecha != null) {
+        ParDeCampos("Folio" to folio.oSinCapturar(), "Fecha" to fecha.oSinCapturar())
+    }
+}
+
+@Composable
+private fun TextoDeApoyo(texto: String) {
+    Text(
+        text = texto,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Composable

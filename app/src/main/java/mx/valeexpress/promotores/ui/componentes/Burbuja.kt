@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -102,9 +103,15 @@ private fun BurbujaDeLado(
                     color = tinta.copy(alpha = 0.7f),
                 )
                 if (saliente) {
+                    // El reloj mientras el servidor no confirma: con datos moviles malos
+                    // el promotor tiene que saber que todavia no salio.
                     Icon(
-                        imageVector = Icons.Filled.DoneAll,
-                        contentDescription = if (mensaje.leido) "Leido" else "Entregado",
+                        imageVector = if (mensaje.pendiente) Icons.Outlined.Schedule else Icons.Filled.DoneAll,
+                        contentDescription = when {
+                            mensaje.pendiente -> "Enviando"
+                            mensaje.leido -> "Leido"
+                            else -> "Entregado"
+                        },
                         tint = if (mensaje.leido) esquema.primary else tinta.copy(alpha = 0.6f),
                         modifier = Modifier
                             .padding(start = Espacio.xs)

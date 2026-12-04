@@ -21,7 +21,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.outlined.CalendarMonth
+import mx.valeexpress.promotores.datos.EstadoDeCarga
 import mx.valeexpress.promotores.datos.Visita
+import mx.valeexpress.promotores.ui.componentes.ContenidoConCarga
+import mx.valeexpress.promotores.ui.componentes.PantallaVacia
 import mx.valeexpress.promotores.ui.Espacio
 import mx.valeexpress.promotores.ui.componentes.Avatar
 import mx.valeexpress.promotores.ui.componentes.ChipEstado
@@ -40,6 +44,8 @@ fun PantallaVisitas(
     visitas: List<Visita>,
     alAbrirVisita: (Visita) -> Unit,
     modifier: Modifier = Modifier,
+    carga: EstadoDeCarga = EstadoDeCarga.Listo,
+    alRecargar: () -> Unit = {},
     espacioInferior: PaddingValues = PaddingValues(),
 ) {
     // Se agrupa cuando cambian las visitas, no en cada recomposicion.
@@ -47,20 +53,32 @@ fun PantallaVisitas(
 
     Column(modifier = modifier) {
         TopAppBar(title = { Text("Visitas") })
-        LazyColumn(
-            contentPadding = contenidoDeLista(espacioInferior.calculateBottomPadding()),
-            verticalArrangement = Arrangement.spacedBy(Espacio.m),
+        ContenidoConCarga(
+            carga = carga,
+            hayDatos = visitas.isNotEmpty(),
+            alRecargar = alRecargar,
+            vacio = {
+                PantallaVacia(
+                    icono = Icons.Outlined.CalendarMonth,
+                    mensaje = "No tienes visitas en los proximos 30 dias. Las que se agenden apareceran aqui.",
+                )
+            },
         ) {
-            porDia.forEach { (dia, delDia) ->
-                item(key = "dia-$dia") {
-                    Text(
-                        text = dia,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                items(delDia, key = { it.id }) { visita ->
-                    TarjetaDeVisita(visita = visita, alAbrir = { alAbrirVisita(visita) })
+            LazyColumn(
+                contentPadding = contenidoDeLista(espacioInferior.calculateBottomPadding()),
+                verticalArrangement = Arrangement.spacedBy(Espacio.m),
+            ) {
+                porDia.forEach { (dia, delDia) ->
+                    item(key = "dia-$dia") {
+                        Text(
+                            text = dia,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    items(delDia, key = { it.id }) { visita ->
+                        TarjetaDeVisita(visita = visita, alAbrir = { alAbrirVisita(visita) })
+                    }
                 }
             }
         }

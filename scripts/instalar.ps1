@@ -9,17 +9,36 @@
 # Uso (desde la raiz del repo, telefonos con la depuracion USB activada):
 #   .\scripts\instalar.ps1                     # todos los telefonos conectados
 #   .\scripts\instalar.ps1 -Dispositivo SERIE  # solo uno (ver: adb devices)
-#   .\scripts\instalar.ps1 -Apk ruta\al.apk    # otro APK
+#   .\scripts\instalar.ps1 -Apk ruta\al.apk    # otro APK; el paquete sale del nombre
+#   .\scripts\instalar.ps1 -Apk app\build\outputs\apk\pruebas\app-pruebas.apk
+#                                              # la de pruebas (staging), que convive
+#                                              # con la de produccion
+#   .\scripts\instalar.ps1 -Apk x.apk -Paquete mx.valeexpress.promotores.pruebas
+#                                              # si el nombre del APK no lo dice
 #   .\scripts\instalar.ps1 -Reinstalar         # si el telefono trae la app con
 #                                              # otra firma (borra sus datos)
 param(
     [string]$Apk = "app\build\outputs\apk\release\app-release.apk",
     [string]$Dispositivo = "",
+    [string]$Paquete = "",
     [switch]$Reinstalar
 )
 
 $ErrorActionPreference = "Stop"
-$paquete = "mx.valeexpress.promotores"
+
+# El id de la app cambia con la variante (la de pruebas es
+# "mx.valeexpress.promotores.pruebas"); la clase de la Activity no. El id sale
+# del nombre que Gradle le pone al APK (app-pruebas*.apk) salvo que se pase
+# -Paquete.
+$actividad = "mx.valeexpress.promotores.MainActivity"
+if ($Paquete) {
+    $paquete = $Paquete
+} elseif ((Split-Path $Apk -Leaf) -like "*pruebas*") {
+    $paquete = "mx.valeexpress.promotores.pruebas"
+} else {
+    $paquete = "mx.valeexpress.promotores"
+}
+Write-Host "Paquete: $paquete"
 
 if (-not (Test-Path $Apk)) {
     Write-Error "No existe $Apk. Compila antes con: .\gradlew.bat assembleRelease"
@@ -63,7 +82,7 @@ function Instalar-EnTelefono([string]$serie) {
     # Un primer arranque para que profileinstaller deje el perfil base en su
     # sitio; la compilacion de abajo lo usa.
     Write-Host "Primer arranque (instala el perfil base)..."
-    & adb @adb shell am start -W -n "$paquete/.MainActivity" | Out-Null
+    & adb @adb shell am start -W -n "$paquete/$actividad" | Out-Null
     Start-Sleep -Seconds 8
     & adb @adb shell am broadcast -a androidx.profileinstaller.action.INSTALL_PROFILE `
         "$paquete/androidx.profileinstaller.ProfileInstallReceiver" | Out-Null

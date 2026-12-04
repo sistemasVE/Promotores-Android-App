@@ -29,6 +29,59 @@ de solicitudes ni de buró, que eso es otro negocio.
 un Android 13 de gama media. La diferencia es R8 y la ausencia de la
 instrumentacion de depuracion, no el codigo.
 
+### Variantes y backend
+
+La app habla con la API de ValeExpress (la misma del portal web de
+promotores). El servidor lo decide la variante al compilar, no la app:
+
+| Variante | Servidor | Id de la app | Nombre bajo el icono |
+|---|---|---|---|
+| `debug` | staging (`api.staging.valeexpress.mx`) | `mx.valeexpress.promotores` | Promotores VE |
+| `pruebas` | staging | `mx.valeexpress.promotores.pruebas` | Promotores VE pruebas |
+| `release` | **produccion** (`api.valeexpress.mx`) | `mx.valeexpress.promotores` | Promotores VE |
+
+`pruebas` es un release de verdad (R8, perfil base, firmado igual que
+release) contra staging, y convive en el telefono con la de produccion. Es
+la que se reparte para probar:
+
+```powershell
+.\gradlew.bat assemblePruebas
+.\scripts\instalar.ps1 -Apk app\build\outputs\apk\pruebas\app-pruebas.apk
+```
+
+El script saca el paquete del nombre del APK; con otro nombre se le pasa
+`-Paquete mx.valeexpress.promotores.pruebas`.
+
+Se entra con la cuenta de ValeExpress (correo y contrasena, y el codigo de
+6 digitos si la cuenta tiene 2FA). Entran los roles que ven Promotoria en el
+portal. El token dura un dia y no se renueva: al vencer, la app regresa al
+login sola. La sesion vive en DataStore; la contrasena no se guarda.
+
+Las pruebas de recorrido y las vistas previas no usan la red: montan la app
+con `RepositorioEnMemoria` (los datos de Figma) y sin login.
+
+#### Lo que el backend todavia no tiene para el promotor
+
+La app no lo inventa: lo oculta o lo deja como esta.
+
+- **Plantillas de respuesta rapida.** La fila de plantillas de la
+  conversacion no aparece.
+- **Notas del prospecto.** El bloque de notas de la ficha no aparece.
+- **Aviso de mensajes nuevos** (no hay socket para el promotor). Las listas
+  se piden al entrar y al tirar hacia abajo; la conversacion abierta se
+  vuelve a pedir cada 15 s. Por lo mismo se quito el interruptor de avisos de
+  la cuenta.
+- **Telefono de WhatsApp vinculado.** La cuenta muestra el telefono y el
+  correo de `/api/usuario/me`, no un WhatsApp vinculado.
+- **Plantillas oficiales de WhatsApp.** Con la ventana de 24 h cerrada no se
+  puede escribir desde la app; se explica en la conversacion.
+- **Primer pedido.** El quinto paso del embudo es "expediente aprobado".
+- **Folio y fecha del buro** en la lista de prospectos: la ficha dice
+  Aprobado o Rechazado sin ellos.
+
+Y lo que falta conectar del lado de la app (fase 2): la consulta de buro y la
+subida de la INE. El flujo de buro sigue siendo la simulacion del diseno.
+
 ### Firma del release
 
 El APK que se reparte a los promotores se firma con la clave de publicacion
@@ -142,6 +195,15 @@ adb shell am instrument -w -e class mx.valeexpress.promotores.baselineprofile.Ge
 
 Regenerarlo cuando cambien las pantallas.
 
+La app arranca en el login. Sin credenciales, el recorrido perfila solo el
+arranque y el login. Para que entre y recorra las cuatro pestanas, se le pasa
+una cuenta por argumentos de instrumentacion (nunca en el codigo), igual que
+en Coordinadores: `-e usuario correo@... -e contrasenia ...` con
+`am instrument`, o `-Pandroid.testInstrumentationRunnerArguments.usuario=...`
+con Gradle. Una cuenta con 2FA no pasa del login. Ojo: la variante `release`
+habla con **produccion**; con credenciales, mejor una cuenta de prueba en la
+variante `pruebas` (`assembleNonMinifiedPruebas`, staging).
+
 Necesita JDK 21 y la plataforma 37.2 del SDK de Android. El wrapper baja
 Gradle 9.9.3 solo.
 
@@ -154,17 +216,24 @@ metadatos de Maven. Ninguna alpha.
 ```
 mx.valeexpress.promotores
 ├── MainActivity.kt      la única Activity
+├── Dependencias.kt      sesion, red y repositorios, armados a mano (sin Hilt)
 ├── datos/               modelo de dominio y repositorio
+│   ├── red/             Retrofit/OkHttp: token, 401, errores tipados
+│   ├── remoto/          la API, sus DTO y los mapeadores a los modelos
+│   └── sesion/          el token en DataStore
 └── ui/
     ├── theme/           color y tema, generados desde la paleta
     ├── componentes/     avatar, chip de estado, pipeline, píldora
     ├── navegacion/      destinos y rutas
+    ├── acceso/          login y codigo de 2FA
     └── pantallas/       una pantalla por archivo
 ```
 
-El repositorio es una interfaz desde el primer día aunque solo haya una
-implementación en memoria: cuando llegue el backend, las pantallas no se
-enteran.
+`RepositorioCrm` es una interfaz con dos implementaciones: `RepositorioRemoto`
+(la API) y `RepositorioEnMemoria` (los datos de Figma, para vistas previas y
+pruebas de recorrido). Las pantallas no saben cual les toco. El paso del
+embudo sale del estado de la solicitud en una sola funcion,
+`datos/EmbudoDelBackend.kt`, con su tabla y su fuente en el comentario.
 
 ## El diseño vive en Figma
 

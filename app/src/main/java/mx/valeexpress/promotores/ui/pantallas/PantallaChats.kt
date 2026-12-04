@@ -22,7 +22,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Chat
 import mx.valeexpress.promotores.datos.Chat
+import mx.valeexpress.promotores.datos.EstadoDeCarga
+import mx.valeexpress.promotores.ui.componentes.ContenidoConCarga
+import mx.valeexpress.promotores.ui.componentes.PantallaVacia
 import mx.valeexpress.promotores.ui.Espacio
 import mx.valeexpress.promotores.ui.componentes.Avatar
 import mx.valeexpress.promotores.ui.componentes.ChipEstado
@@ -39,21 +44,35 @@ fun PantallaChats(
     chats: List<Chat>,
     alAbrirChat: (Chat) -> Unit,
     modifier: Modifier = Modifier,
+    carga: EstadoDeCarga = EstadoDeCarga.Listo,
+    alRecargar: () -> Unit = {},
     espacioInferior: PaddingValues = PaddingValues(),
 ) {
     Column(modifier = modifier) {
         TopAppBar(title = { Text("Chats") })
-        LazyColumn(
-            contentPadding = PaddingValues(
-                start = Espacio.l,
-                end = Espacio.l,
-                top = Espacio.s,
-                bottom = espacioInferior.calculateBottomPadding(),
-            ),
-            verticalArrangement = Arrangement.spacedBy(Espacio.xs),
+        ContenidoConCarga(
+            carga = carga,
+            hayDatos = chats.isNotEmpty(),
+            alRecargar = alRecargar,
+            vacio = {
+                PantallaVacia(
+                    icono = Icons.AutoMirrored.Outlined.Chat,
+                    mensaje = "Aqui van a aparecer las conversaciones de WhatsApp de tus prospectos.",
+                )
+            },
         ) {
-            items(chats, key = { it.id }) { chat ->
-                FilaDeChat(chat = chat, alAbrir = { alAbrirChat(chat) })
+            LazyColumn(
+                contentPadding = PaddingValues(
+                    start = Espacio.l,
+                    end = Espacio.l,
+                    top = Espacio.s,
+                    bottom = espacioInferior.calculateBottomPadding(),
+                ),
+                verticalArrangement = Arrangement.spacedBy(Espacio.xs),
+            ) {
+                items(chats, key = { it.id }) { chat ->
+                    FilaDeChat(chat = chat, alAbrir = { alAbrirChat(chat) })
+                }
             }
         }
     }
