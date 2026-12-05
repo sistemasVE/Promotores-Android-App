@@ -1,5 +1,10 @@
 package mx.valeexpress.promotores.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import mx.valeexpress.promotores.BuildConfig
 import androidx.compose.foundation.layout.PaddingValues
@@ -42,6 +47,7 @@ import mx.valeexpress.promotores.datos.cifrasDelMes
 import mx.valeexpress.promotores.ui.componentes.NavbarFlotante
 import mx.valeexpress.promotores.ui.navegacion.Destino
 import mx.valeexpress.promotores.ui.navegacion.Rutas
+import mx.valeexpress.promotores.ui.navegacion.rememberTransiciones
 import mx.valeexpress.promotores.ui.pantallas.PantallaChats
 import mx.valeexpress.promotores.ui.pantallas.PantallaConversacion
 import mx.valeexpress.promotores.ui.pantallas.PantallaCuenta
@@ -80,6 +86,12 @@ fun AppPromotores(
     val entrada by navController.currentBackStackEntryAsState()
     val rutaActual = entrada?.destination?.route
     val activo = Destino.entries.firstOrNull { it.ruta == rutaActual }
+    // Mientras la pildora se va (al abrir una ficha) sigue ensenando la
+    // pestana de la que se salio, no se vacia a media animacion.
+    val ultimoActivo = remember { arrayOf(Destino.CHATS) }
+    if (activo != null) ultimoActivo[0] = activo
+    val transiciones = rememberTransiciones()
+    val movimiento = MaterialTheme.motionScheme
     val alcance = rememberCoroutineScope()
     fun recargar(accion: suspend RepositorioCrm.() -> Unit) {
         alcance.launch { repositorio.accion() }
@@ -93,6 +105,10 @@ fun AppPromotores(
                 modifier = Modifier
                     .fillMaxSize()
                     .statusBarsPadding(),
+                enterTransition = transiciones.entrar,
+                exitTransition = transiciones.salir,
+                popEnterTransition = transiciones.volverEntrar,
+                popExitTransition = transiciones.volverSalir,
             ) {
                 composable(Destino.CHATS.ruta) {
                     val chats by repositorio.chats.collectAsStateWithLifecycle()
@@ -159,7 +175,7 @@ fun AppPromotores(
                     val id = entrada.arguments?.getString("prospectoId").orEmpty()
                     val prospectos by repositorio.prospectos.collectAsStateWithLifecycle()
                     val carga by repositorio.cargaDeProspectos.collectAsStateWithLifecycle()
-                    val prospecto = prospectos.find { it.id == id }
+                    val prospecto = remember(prospectos, id) { prospectos.find { it.id == id } }
                     LaunchedEffect(id) {
                         // Desde una visita se puede llegar sin haber bajado la lista.
                         if (repositorio.prospecto(id) == null) repositorio.refrescarProspectos()
@@ -193,14 +209,19 @@ fun AppPromotores(
                     val prospectos by repositorio.prospectos.collectAsStateWithLifecycle()
                     val conversacion by remember(chatId) { repositorio.conversacion(chatId) }
                         .collectAsStateWithLifecycle()
-                    val chat = chats.find { it.id == chatId }
+                    // El sondeo trae mensajes cada tanto y recompone esto: las
+                    // busquedas solo se repiten si cambio la lista que recorren.
+                    val chat = remember(chats, chatId) { chats.find { it.id == chatId } }
+                    val prospectoDelChat = remember(prospectos, chat?.prospectoId) {
+                        chat?.prospectoId?.let { pid -> prospectos.find { it.id == pid } }
+                    }
                     SondeoDeConversacion(chatId, repositorio)
                     if (chat == null) {
                         Aviso("Esa conversacion ya no esta")
                     } else {
                         PantallaConversacion(
                             nombre = chat.nombre,
-                            prospecto = chat.prospectoId?.let { pid -> prospectos.find { it.id == pid } },
+                            prospecto = prospectoDelChat,
                             mensajes = conversacion.mensajes,
                             plantillas = repositorio.plantillas,
                             alVolver = { navController.popBackStack() },
@@ -233,12 +254,25 @@ fun AppPromotores(
             }
 
             // La pildora solo aparece en los destinos que lleva: en una
-            // conversacion o en una ficha estorbaria.
-            if (activo != null) {
+            // conversacion o en una ficha estorbaria. Baja y sube con la
+            // pantalla en vez de desaparecer de golpe.
+            AnimatedVisibility(
+                visible = activo != null,
+                enter = slideInVertically(movimiento.defaultEffectsSpec()) { it } +
+                    fadeIn(movimiento.fastEffectsSpec()),
+                exit = slideOutVertically(movimiento.defaultEffectsSpec()) { it } +
+                    fadeOut(movimiento.fastEffectsSpec()),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(bottom = Espacio.l),
+            ) {
+                val mostrado = activo ?: ultimoActivo[0]
                 NavbarFlotante(
-                    activo = activo,
+                    activo = mostrado,
                     alElegir = { destino ->
-                        if (destino != activo) {
+                        // Mientras se va (activo == null) ya no navega.
+                        if (activo != null && destino != activo) {
                             navController.navigate(destino.ruta) {
                                 popUpTo(Destino.CHATS.ruta) { saveState = true }
                                 launchSingleTop = true
@@ -246,10 +280,6 @@ fun AppPromotores(
                             }
                         }
                     },
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .navigationBarsPadding()
-                        .padding(bottom = Espacio.l),
                 )
             }
         }

@@ -1,5 +1,10 @@
 package mx.valeexpress.promotores.ui.pantallas
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -84,9 +89,17 @@ fun PantallaConversacion(
     val lista = rememberLazyListState()
 
     // Al abrir y con cada mensaje nuevo, lo ultimo a la vista: es lo que se
-    // contesta.
+    // contesta. Al abrir, de un salto (no hay nada que contar); despues, el
+    // mensaje nuevo se desliza para que se vea que llego.
+    val yaSeMostro = remember { booleanArrayOf(false) }
     LaunchedEffect(mensajes.size) {
-        if (mensajes.isNotEmpty()) lista.scrollToItem(mensajes.lastIndex)
+        if (mensajes.isEmpty()) return@LaunchedEffect
+        if (yaSeMostro[0]) {
+            lista.animateScrollToItem(mensajes.lastIndex)
+        } else {
+            lista.scrollToItem(mensajes.lastIndex)
+            yaSeMostro[0] = true
+        }
     }
 
     fun enviar(texto: String) {
@@ -167,7 +180,14 @@ fun PantallaConversacion(
 
         // Las plantillas se esconden si no hay (el backend no tiene para el
         // promotor) y cuando ya se esta escribiendo, como pide DESIGN.md.
-        if (plantillas.isNotEmpty() && borrador.isEmpty() && ventanaAbierta) {
+        // Se pliegan en vez de desaparecer de golpe: la lista de arriba no
+        // brinca al teclear la primera letra.
+        val movimiento = MaterialTheme.motionScheme
+        AnimatedVisibility(
+            visible = plantillas.isNotEmpty() && borrador.isEmpty() && ventanaAbierta,
+            enter = expandVertically(movimiento.defaultEffectsSpec()) + fadeIn(movimiento.fastEffectsSpec()),
+            exit = shrinkVertically(movimiento.defaultEffectsSpec()) + fadeOut(movimiento.fastEffectsSpec()),
+        ) {
             PlantillasRapidas(plantillas) { borrador = it.texto }
         }
 
