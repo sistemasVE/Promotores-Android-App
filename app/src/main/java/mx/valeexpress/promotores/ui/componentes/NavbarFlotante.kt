@@ -1,6 +1,7 @@
 package mx.valeexpress.promotores.ui.componentes
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -18,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -71,13 +73,26 @@ private fun BotonDeDestino(
     alElegir: () -> Unit,
 ) {
     val esquema = MaterialTheme.colorScheme
+    val movimiento = MaterialTheme.motionScheme
     val pildora = RoundedCornerShape(percent = 50)
+    // El fondo y el icono cambian con un fundido corto y no de golpe: el toque
+    // se ve contestado desde el primer cuadro y la etiqueta llega detras.
+    val fondo by animateColorAsState(
+        targetValue = if (activo) esquema.primaryContainer else esquema.surfaceContainer,
+        animationSpec = movimiento.fastEffectsSpec(),
+        label = "fondo",
+    )
+    val tinte by animateColorAsState(
+        targetValue = if (activo) esquema.onPrimaryContainer else esquema.onSurfaceVariant,
+        animationSpec = movimiento.fastEffectsSpec(),
+        label = "tinte",
+    )
     Row(
         modifier = Modifier
             // El clip va antes del clickable para que el ripple siga la
             // forma de la pildora en vez de pintar un rectangulo.
             .clip(pildora)
-            .background(if (activo) esquema.primaryContainer else esquema.surfaceContainer)
+            .background(fondo)
             .clickable(onClick = alElegir)
             .padding(PaddingValues(horizontal = Espacio.l, vertical = Espacio.m))
             .semantics {
@@ -90,13 +105,15 @@ private fun BotonDeDestino(
         Icon(
             imageVector = if (activo) destino.iconoActivo else destino.iconoInactivo,
             contentDescription = null,
-            tint = if (activo) esquema.onPrimaryContainer else esquema.onSurfaceVariant,
+            tint = tinte,
             modifier = Modifier.size(24.dp),
         )
         AnimatedVisibility(
             visible = activo,
-            enter = fadeIn() + expandHorizontally(),
-            exit = fadeOut() + shrinkHorizontally(),
+            // Sin spec, expandHorizontally usa un resorte mas blando que el
+            // rapido del tema y la etiqueta llegaba tarde.
+            enter = fadeIn(movimiento.fastEffectsSpec()) + expandHorizontally(movimiento.fastSpatialSpec()),
+            exit = fadeOut(movimiento.fastEffectsSpec()) + shrinkHorizontally(movimiento.fastSpatialSpec()),
         ) {
             Text(
                 text = destino.etiqueta,

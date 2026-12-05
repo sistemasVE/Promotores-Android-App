@@ -180,8 +180,20 @@ inventar duraciones:
 |---|---|
 | Posición, tamaño, forma | `MaterialTheme.motionScheme.defaultSpatialSpec()` |
 | Entradas rápidas, pulsaciones | `fastSpatialSpec()` |
-| Transiciones de pantalla completa | `slowSpatialSpec()` |
+| Transiciones de pantalla completa | `defaultEffectsSpec()` (ver abajo) |
 | Color, opacidad | `defaultEffectsSpec()` o `fastEffectsSpec()` |
+
+Las transiciones de pantalla viven en `ui/navegacion/Transiciones.kt` y las
+usa el `NavHost`; ninguna pantalla define las suyas:
+
+- Entre pestañas de la píldora: fundido con `fastEffectsSpec()`.
+- Al abrir una ficha o una conversación: entra desde la derecha recorriendo un
+  décimo del ancho, con fundido; al volver, al revés.
+- Van con specs de efectos y no espaciales: los espaciales de `expressive()`
+  rebotan, y una pantalla entera que se pasa y regresa deja ver el hueco de
+  atrás. `slowSpatialSpec()` además tarda: medido en el ZTE, la navegación se
+  sentía lenta (ver el PR de animaciones).
+- Sin transiciones propias el `NavHost` usa un fundido de 700 ms. No quitarlas.
 
 Reglas:
 

@@ -44,6 +44,7 @@ fun BarraDePasos(
                 } else {
                     MaterialTheme.colorScheme.surfaceContainerHighest
                 },
+                animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
                 label = "paso",
             )
             Box(

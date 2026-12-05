@@ -69,14 +69,16 @@ fun PantallaVisitas(
                 verticalArrangement = Arrangement.spacedBy(Espacio.m),
             ) {
                 porDia.forEach { (dia, delDia) ->
-                    item(key = "dia-$dia") {
+                    // contentType: al desplazar, una fila se recicla con otra
+                    // de su tipo y no un encabezado con una tarjeta.
+                    item(key = "dia-$dia", contentType = "dia") {
                         Text(
                             text = dia,
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    items(delDia, key = { it.id }) { visita ->
+                    items(delDia, key = { it.id }, contentType = { "visita" }) { visita ->
                         TarjetaDeVisita(visita = visita, alAbrir = { alAbrirVisita(visita) })
                     }
                 }
